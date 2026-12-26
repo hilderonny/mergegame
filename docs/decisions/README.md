@@ -38,3 +38,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0014](0014-branch-and-pull-request.md) | Branch with pull request per session | assumption |
 | [0015](0015-theme-gondel-sieben.md) | Theme, story and economy of Gondel Sieben | assumption |
 | [0016](0016-balancing.md) | Balancing targets | assumption |
+| [0017](0017-publish-on-github-pages.md) | Publish on GitHub Pages | accepted |

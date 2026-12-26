@@ -6,6 +6,8 @@ Ein Merge-Spiel für das Handy. Die Silberkarbahn steht seit vierzig Jahren stil
 
 ## Spielen
 
+**https://hilderonny.github.io/mergegame/** (am Handy über das Browsermenü „Zum Startbildschirm hinzufügen“)
+
 - Gleiche Items aufeinanderziehen, daraus wird ein besseres.
 - Lore, Hackstock, Herd und Co. antippen: Sie liefern neue Items und kosten Energie.
 - Merges tauen Schnee und Eis daneben auf.
@@ -19,7 +21,7 @@ Das Spiel läuft offline, speichert auf dem Gerät und kennt weder Echtgeld noch
 npm start
 ```
 
-Danach http://localhost:8080 öffnen. Zum Installieren auf dem Handy muss der Ordner `app/` über HTTPS erreichbar sein.
+Danach http://localhost:8080 öffnen.
 
 ## Eigenes Werk
 

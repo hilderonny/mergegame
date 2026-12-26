@@ -1,0 +1,19 @@
+{
+  "name": "Gondel Sieben",
+  "short_name": "Gondel 7",
+  "description": "Merge-Spiel um eine verlassene Bergseilbahn, deren letzte Gondel nie ankam.",
+  "lang": "de",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14264a",
+  "theme_color": "#14264a",
+  "categories": ["games"],
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

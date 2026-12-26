@@ -1,11 +1,16 @@
 {
-  "name": "kiprojektvorlage",
+  "name": "gondel-sieben",
   "private": true,
   "license": "0BSD",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build-sw.mjs",
+    "test": "node --test --test-reporter=dot tests/engine.test.mjs tests/app.test.mjs",
     "test:meta": "node --test --test-reporter=dot tests/meta.test.mjs",
-    "check": "npm run test:meta"
+    "check": "npm run test:meta && npm test"
   }
 }

@@ -582,19 +582,32 @@ function chainCard(id) {
     <div class="goods">${ch.items.map((n, i) => { const known = s.seen.includes(chain + (i + 1)); return `<div class="slot${known ? '' : ' unknown'}${i + 1 === level ? ' now' : ''}">${pic(chain + (i + 1))}${known || i + 1 === level ? n : '???'}</div>`; }).join('')}</div>`);
 }
 
+/** Heights of the stars in per cent; neighbouring chains get different constellations. */
+const SKY = [[41, 69, 33, 64, 28, 59, 33, 67], [67, 36, 62, 28, 56, 69, 36, 59], [33, 64, 72, 38, 31, 59, 72, 41]];
+/** Position of every star of a chain and the lines between them; found stars are joined by solid lines. */
+function constellation(id, known) {
+  const sky = SKY[Object.keys(D.CHAINS).indexOf(id) % SKY.length];
+  const [from, to] = known.length < 4 ? [20, 80] : [7.5, 92.5];
+  const at = known.map((_, i) => [from + ((to - from) * i) / (known.length - 1), sky[i]]);
+  const lines = at.slice(1).map(([x, y], i) => `<line${known[i] && known[i + 1] ? ' class="on"' : ''} x1="${at[i][0]}" y1="${at[i][1]}" x2="${x}" y2="${y}"/>`).join('');
+  return { at, svg: `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>` };
+}
+
 /** Collection of all items; its look follows the place the player is at. */
 function albumCard() {
+  const look = D.ALBUM_LOOK[shownArea];
   const set = (id) => {
     const { name, items } = D.CHAINS[id];
     const known = items.map((_, i) => s.seen.includes(id + (i + 1)));
     const count = known.filter(Boolean).length;
     const taken = s.claimed.includes(id);
     const gems = E.setGems(id);
+    const sky = look === 'stars' ? constellation(id, known) : null;
     const pay = taken ? '<span class="pay">Vollständig ✓</span>'
       : count === items.length ? `<button class="take" data-take="${id}">${pic('juwel1')}${gems} abholen</button>`
         : `<span class="pay" aria-label="Belohnung: ${gems} Edelsteine">${pic('juwel1')}${gems}</span>`;
     return `<div class="set${items.length < 4 ? ' short' : ''}${taken ? ' done' : ''}" data-set="${id}"><h4>${name}</h4>
-      <div class="items">${items.map((n, i) => `<button class="one${known[i] ? '' : ' unknown'}" data-name="${known[i] ? `${n}, Stufe ${i + 1}` : 'Noch nicht entdeckt'}" aria-label="${known[i] ? n : 'Noch nicht entdeckt'}">${pic(id + (i + 1))}</button>`).join('')}</div>
+      <div class="items">${sky?.svg ?? ''}${items.map((n, i) => `<button class="one${known[i] ? '' : ' unknown'}"${sky ? ` style="left:${sky.at[i][0]}%;top:${sky.at[i][1]}%"` : ''} data-name="${known[i] ? `${n}, Stufe ${i + 1}` : 'Noch nicht entdeckt'}" aria-label="${known[i] ? n : 'Noch nicht entdeckt'}">${pic(id + (i + 1))}</button>`).join('')}</div>
       <div class="stub"><span class="count">${count} von ${items.length}</span>${pay}</div>${count === items.length ? '<span class="stamp">Komplett</span>' : ''}</div>`;
   };
   modal(`<header><h2>Sammlung</h2><span class="purse">${pic('juwel1')}<b>${s.gems}</b></span><button class="x" data-close aria-label="Schließen">✕</button></header>
@@ -604,7 +617,7 @@ function albumCard() {
       $(`[data-set=${b.dataset.take}]`).outerHTML = set(b.dataset.take);
       $('#modal .purse b').textContent = s.gems;
     }
-  }, `album ${D.ALBUM_LOOK[shownArea]}`);
+  }, `album ${look}`);
 }
 
 function bagCard() {

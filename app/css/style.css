@@ -228,6 +228,21 @@ section { position: absolute; inset: 0; transition: opacity .3s, transform .35s 
 .shelf h4 { position: absolute; left: .5rem; bottom: .75rem; font-size: .95rem; padding: .15rem .5rem .2rem; border-radius: .3rem; color: #4b2f08; background: linear-gradient(#ffdf8a, #dfa432); box-shadow: inset 0 0 0 1px #a87414; }
 .shelf .count, .shelf .stamp { display: none; }
 
+#modal.stars { background: radial-gradient(circle at 20% 12%, #6d3f9c88, #0000 38%), radial-gradient(circle at 85% 45%, #1f8f8f66, #0000 40%), radial-gradient(circle at 30% 90%, #4b57b877, #0000 45%), #17123a; }
+.stars .group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.stars .set { grid-column: span 2; height: 10.8rem; border-radius: .9rem; background: #0d0a26a8; box-shadow: inset 0 0 0 1px #8d86d666; } .stars .set.short { grid-column: span 1; }
+.stars .set.done { box-shadow: inset 0 0 0 .14rem var(--gold); }
+.stars h4 { position: absolute; left: .8rem; top: .6rem; color: #ffe6a6; }
+.stars .items { position: absolute; inset: 2.6rem 0 0; }
+.stars svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stars line { stroke: #8d86d6; stroke-width: 1.5; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
+.stars line.on { stroke: #ffdf8a; stroke-width: 3; stroke-dasharray: none; }
+.stars .one { position: absolute; width: min(4.4rem, 13.5%); translate: -50% -50%; padding: .4rem; border-radius: 50%; background: radial-gradient(circle, #fff6d8 0 55%, #ffdf8acc 62%, #ffdf8a00 72%); } .stars .short .one { width: min(4.4rem, 31%); }
+.stars .one.unknown { background: radial-gradient(circle, #6f68b8 0 52%, #6f68b800 66%); } .stars .one.unknown img { opacity: .45; }
+.stars .stub { position: absolute; right: .6rem; top: .4rem; color: #fff; }
+.stars .count, .stars .stamp { display: none; }
+@media (max-width: 699px) { .stars .set { height: 9.2rem; } .stars .one { padding: .2rem; } .stars .set.short { height: 10.6rem; } .stars .short .items { inset: 1.9rem 0 2.8rem; height: auto; } .stars .short .stub { inset: auto .4rem .3rem; justify-content: center; min-height: 2.75rem; } }
+
 /* ---- tablet, upright: the main format */
 @media (min-width: 700px) and (min-height: 850px) {
   html { font-size: clamp(19px, 2dvh, 27px); }

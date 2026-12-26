@@ -17,7 +17,7 @@ Vom Genre übernommen ist nur das Spielprinzip. Name, Schauplatz, Figuren, Gesch
 - **Fahrgäste** geben laufend Zufallsaufträge für Münzen und Erfahrung, auch nach dem Ende der Geschichte.
 - **Wirtschaft**: Energie, Münzen, Edelsteine, Erfahrung und Level, Lager, Kiosk. Neue Ware im Kiosk kommt mit jedem Level, nicht nach Uhrzeit. Das Energiemaximum lässt sich dort in fünf teuren Stufen von 100 auf 200 erhöhen.
 - **Komfort**: Einstieg mit Zeigehand, Hinweis auf ein Merge-Paar nach zwei Sekunden Ruhe, Sammlung je Kette, Verkauf mit Rückholen, automatisches Speichern.
-- **Sammlung**: alle Items nach Fundstücken, Quellen und Belohnungen gruppiert, Unentdecktes als graue Silhouette. Eine vollständige Reihe gibt einmalig Edelsteine, ohne Frist. Das Aussehen richtet sich nach dem Ort: Fahrkartenheft in der Talstation, Hüttenregal in der Zirbenhütte.
+- **Sammlung**: alle Items nach Fundstücken, Quellen und Belohnungen gruppiert, Unentdecktes als graue Silhouette. Eine vollständige Reihe gibt einmalig Edelsteine, ohne Frist. Das Aussehen richtet sich nach dem Ort: Fahrkartenheft in der Talstation, Hüttenregal in der Zirbenhütte, Sternbilder in der Sternwarte.
 - **Spielstand übertragen**: im Menü als Datei sichern und auf einem anderen Gerät laden, mit Rückfrage vor dem Ersetzen.
 - **Klang**: eigene Musik und Geräusche, beides abschaltbar.
 

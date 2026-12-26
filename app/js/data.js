@@ -72,7 +72,7 @@ export const ALBUM = [
   { name: 'Belohnungen', kinds: ['bonus', 'chest'], gems: 5 },
 ];
 /** Look of the collection per area id. */
-export const ALBUM_LOOK = { 1: 'tickets', 2: 'shelf', 3: 'tickets' };
+export const ALBUM_LOOK = { 1: 'tickets', 2: 'shelf', 3: 'stars' };
 
 export const AREAS = [
   { id: 1, name: 'Talstation Silberkar', open: 'Die Seilbahn steht seit vierzig Jahren still.' },

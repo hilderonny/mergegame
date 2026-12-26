@@ -8,7 +8,7 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 | M1 | Playable game: 3 areas, 24 story tasks, 6 chains, offline PWA | – | done |
 | M2 | Publish on GitHub Pages (0017, 0020): live, main format iPad upright (0022); check install on the tablet | – | in progress |
 | M3 | Balancing and feel after the owner's first play sessions | – | idea |
-| M7 | Collection with a look per place (0024): star chart for area 3 | – | in progress |
+| M7 | Collection with a look per place (0024) | – | done |
 | M4 | Fourth area with new chains and story | – | idea |
 | M5 | Save export and import between devices (file) | – | done |
 | M6 | Link the project from hilderonny.github.io (separate session) | – | idea |

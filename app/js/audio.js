@@ -1,6 +1,7 @@
-// Sound effects and music, synthesised with Web Audio: an original alpine waltz for zither, bass and glockenspiel.
+// Sound effects and music, synthesised with Web Audio. The pieces are in music.js.
+import { barNotes, TUNES } from './music.js';
+
 let ctx, master, musicBus, sfxBus, echo;
-let timer = null;
 const on = { music: true, sfx: true };
 
 export function initAudio(settings) {
@@ -64,39 +65,72 @@ const bell = (bus, m, t, vol, len = 1.2) => {
   note(bus, m + 19, t, len * 0.4, { type: 'sine', vol: vol * 0.3, bright: 20 });
 };
 
-// Each bar: root (MIDI), chord tones, melody as [beat, note] over 3 beats.
-const VALLEY = [
-  [38, [62, 66, 69], [[0, 78], [1, 76], [2, 74]]], [38, [62, 66, 69], [[0, 73], [1.5, 74], [2, 78]]], [43, [59, 62, 67], [[0, 79], [2, 78]]], [45, [61, 64, 69], [[0, 76]]],
-  [35, [62, 66, 71], [[0, 78], [1, 81], [2, 78]]], [43, [59, 62, 67], [[0, 79], [1.5, 76], [2, 74]]], [45, [61, 64, 69], [[0, 73], [1, 76], [2, 73]]], [38, [62, 66, 69], [[0, 74]]],
-  [43, [59, 62, 67], [[0, 71], [1, 74], [2, 79]]], [38, [62, 66, 69], [[0, 78], [2, 74]]], [40, [59, 64, 67], [[0, 76], [1, 79], [2, 83]]], [45, [61, 64, 69], [[0, 81], [2, 76]]],
-  [35, [62, 66, 71], [[0, 74], [1, 78], [2, 83]]], [43, [59, 62, 67], [[0, 79], [1, 78], [2, 76]]], [45, [61, 64, 67], [[0, 73], [1.5, 71], [2, 73]]], [38, [62, 66, 69], [[0, 74]]],
-];
-const SUMMIT = [
-  [40, [59, 64, 67], [[0, 83], [2, 79]]], [36, [60, 64, 67], [[0, 76]]], [43, [59, 62, 67], [[0, 74], [1, 79], [2, 83]]], [38, [57, 62, 66], [[0, 81]]],
-  [40, [59, 64, 67], [[0, 79], [1.5, 78], [2, 76]]], [45, [60, 64, 69], [[0, 72], [2, 76]]], [47, [59, 63, 66], [[0, 75], [1, 78], [2, 81]]], [40, [59, 64, 67], [[0, 79]]],
-];
-let bar = 0;
+/** A held tone that swells in and out: two voices, slightly out of tune with each other. */
+function hold(bus, m, t, len, { type, vol, attack, release, cut }) {
+  const f = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: cut });
+  const g = new GainNode(ctx, { gain: 0 });
+  const full = t + Math.min(attack, len / 2);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, full);
+  g.gain.setValueAtTime(vol, Math.max(full, t + len - release / 2));
+  g.gain.linearRampToValueAtTime(0, Math.max(full, t + len - release / 2) + release);
+  f.connect(g).connect(bus);
+  for (const d of [-5, 5]) {
+    const o = new OscillatorNode(ctx, { type, frequency: hz(m), detune: d });
+    o.connect(f);
+    o.start(t);
+    o.stop(t + len + attack + release);
+  }
+}
+
+// How the instruments named in music.js sound: (note, start, seconds, volume).
+const PLAY = {
+  bass: (m, t, len, vol) => note(tuneBus, m, t, len, { vol, bright: 3 }),
+  zither: (m, t, len, vol) => zither(tuneBus, m, t, vol, Math.max(0.6, len * 1.6)),
+  bell: (m, t, len, vol) => bell(tuneBus, m, t, vol, Math.max(1.2, len * 1.5)),
+  dulcimer: (m, t, len, vol) => { note(tuneBus, m, t, len, { vol, bright: 5 }); note(tuneBus, m + 12, t, len * 0.4, { vol: vol * 0.35, type: 'sine', bright: 8 }); },
+  reed: (m, t, len, vol) => hold(tuneBus, m, t, len, { type: 'sawtooth', vol, attack: 0.07, release: 0.12, cut: 1700 }),
+  pad: (m, t, len, vol) => hold(tuneBus, m, t, len, { type: 'triangle', vol, attack: 1.1, release: 1.4, cut: 900 }),
+  glass: (m, t, len, vol) => note(tuneBus, m, t, Math.max(1.6, len * 1.5), { type: 'sine', vol, attack: 0.02, bright: 20 }),
+  tick: (_, t, len, vol) => hiss(tuneBus, t, 0.03, 3200, vol, 4),
+  crackle: (_, t, len, vol) => hiss(tuneBus, t, 0.02, 1800, vol * 3, 2),
+};
+
+const FADE = 0.35; // seconds, time constant when the place changes
+let tuneBus; // gain of the current piece, so that a change can fade out what is already scheduled
 let area = 1;
+let bar = 0;
 let next = 0;
-export const setArea = (a) => { area = a; };
+
+/** Each place has its own piece; changing the place fades over and starts it from the top. */
+export function setArea(a) {
+  if (a === area) return;
+  area = a;
+  if (ctx) startTune();
+}
+
+function startTune() {
+  if (tuneBus) {
+    const old = tuneBus;
+    old.gain.setTargetAtTime(0, ctx.currentTime, FADE);
+    setTimeout(() => old.disconnect(), 6000);
+  }
+  tuneBus = new GainNode(ctx, { gain: 1 });
+  tuneBus.connect(musicBus);
+  bar = 0;
+  next = ctx.currentTime + (next ? FADE * 2 : 0.3);
+}
 
 function startMusic() {
-  clearInterval(timer);
-  next = ctx.currentTime + 0.3;
-  timer = setInterval(() => {
+  startTune();
+  setInterval(() => {
     if (ctx.state !== 'running') return;
     if (next < ctx.currentTime) next = ctx.currentTime + 0.1;
     while (next < ctx.currentTime + 1.2) {
-      const tune = area === 3 ? SUMMIT : VALLEY;
-      const beat = area === 3 ? 0.74 : area === 2 ? 0.6 : 0.52;
-      const shift = area === 2 ? -2 : 0;
-      const [root, chord, mel] = tune[bar % tune.length];
-      const round = Math.floor(bar / tune.length);
-      note(musicBus, root + shift, next, beat * 2.4, { vol: 0.34, bright: 3 });
-      if (area === 3) chord.forEach((m, i) => zither(musicBus, m, next + beat * i * 0.5, 0.1, 2.4));
-      else for (const b of [1, 2]) chord.forEach((m, i) => zither(musicBus, m + shift, next + beat * b + i * 0.012, 0.075, 0.7));
-      if (round % 4 !== 3) for (const [b, m] of mel) (round % 2 || area === 3 ? bell : zither)(musicBus, m + shift, next + beat * b, round % 2 || area === 3 ? 0.13 : 0.2);
-      next += beat * 3;
+      const tune = TUNES[area];
+      const beat = 60 / tune.bpm;
+      for (const [inst, b, m, len, vol] of barNotes(tune, bar)) PLAY[inst](m, next + b * beat, len * beat, vol);
+      next += beat * tune.beats;
       bar++;
     }
   }, 250);

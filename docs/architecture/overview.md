@@ -6,7 +6,8 @@
 | `app/js/engine.js` | rules, pure: `(state, …, now, rnd)` changes the state and returns events |
 | `app/js/ui.js` | renders the state, turns touches into engine calls, plays events back |
 | `app/js/scene.js` | draws an area and uncovers a patch; pin positions |
-| `app/js/fx.js`, `app/js/audio.js` | particles; synthesised music and effects |
+| `app/js/fx.js`, `app/js/audio.js` | particles; synthesised effects and the instruments of the music |
+| `app/js/music.js` | the music as data, one piece per area (0025) |
 | `app/js/main.js` | loading, saving, service worker |
 | `app/js/pins.js`, `sw.js` | generated, never edit |
 | `index.html`, `manifest.webmanifest` | the page and its manifest, in the root; `<base>` points to `app/` |
@@ -20,7 +21,7 @@
 
 ## New content
 - New item level or chain: `CHAINS` (plus generator and `UNLOCK`), then its sprite, see `art.md`.
-- New area: `AREAS`, eight `TASKS`, a scene in `art/scenes.py`.
+- New area: `AREAS`, eight `TASKS`, a piece in `TUNES`, a scene in `art/scenes.py`.
 
 ## Tests
 `npm test`: rules, a bot that finishes the story, completeness of `app/`. `BALANCE=1 node --test --test-reporter=tap tests/engine.test.mjs` prints generator taps per task.

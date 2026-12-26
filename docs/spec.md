@@ -19,7 +19,7 @@ Vom Genre übernommen ist nur das Spielprinzip. Name, Schauplatz, Figuren, Gesch
 - **Komfort**: Einstieg mit Zeigehand, Hinweis auf ein Merge-Paar nach zwei Sekunden Ruhe, Sammlung je Kette, Verkauf mit Rückholen, automatisches Speichern.
 - **Sammlung**: alle Items nach Fundstücken, Quellen und Belohnungen gruppiert, Unentdecktes als graue Silhouette. Eine vollständige Reihe gibt einmalig Edelsteine, ohne Frist. Das Aussehen richtet sich nach dem Ort: Fahrkartenheft in der Talstation, Hüttenregal in der Zirbenhütte, Sternbilder in der Sternwarte.
 - **Spielstand übertragen**: im Menü als Datei sichern und auf einem anderen Gerät laden, mit Rückfrage vor dem Ersetzen.
-- **Klang**: eigene Musik und Geräusche, beides abschaltbar.
+- **Klang**: eigene Musik für jeden Ort (Marsch in der Talstation, ruhiges Hüttenlied in der Zirbenhütte, schwebende Klänge in der Sternwarte) und Geräusche, beides abschaltbar.
 
 ## Grundsatz: gelegentlich spielen
 Das Spiel soll keinen Suchtfaktor haben und keine Dauerbindung aufbauen. Man spielt, wenn man Lust hat, und verpasst in der Pause nichts.

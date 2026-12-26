@@ -46,3 +46,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0022](0022-tablet-first.md) | Upright tablet is the main format | accepted |
 | [0023](0023-energy-maximum.md) | Energy countdown and a larger maximum for coins | accepted |
 | [0024](0024-collection.md) | Collection with a look per place | accepted |
+| [0025](0025-music-per-place.md) | Every place has its own music | accepted |

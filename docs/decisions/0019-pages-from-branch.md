@@ -1,6 +1,6 @@
 # 0019 – Pages publishes from the branch
 
-- **Status:** assumption
+- **Status:** superseded by 0020
 - **Date:** 2026-12-26
 
 ## Context

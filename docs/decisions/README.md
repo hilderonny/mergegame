@@ -40,4 +40,5 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0016](0016-balancing.md) | Balancing targets | assumption |
 | [0017](0017-publish-on-github-pages.md) | Publish on GitHub Pages | accepted |
 | [0018](0018-work-on-main.md) | Work directly on main | accepted |
-| [0019](0019-pages-from-branch.md) | Pages publishes from the branch | assumption |
+| [0019](0019-pages-from-branch.md) | Pages publishes from the branch | superseded by 0020 |
+| [0020](0020-game-at-root-address.md) | The game lives at the root address | accepted |

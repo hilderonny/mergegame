@@ -36,5 +36,5 @@ go.onclick = () => {
   setTimeout(() => sp.remove(), 500);
   enter();
 };
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
 navigator.storage?.persist?.().catch(() => {});

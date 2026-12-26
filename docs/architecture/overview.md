@@ -8,7 +8,9 @@
 | `app/js/scene.js` | draws an area and uncovers a patch; pin positions |
 | `app/js/fx.js`, `app/js/audio.js` | particles; synthesised music and effects |
 | `app/js/main.js` | loading, saving, service worker |
-| `app/js/pins.js`, `app/sw.js` | generated, never edit |
+| `app/js/pins.js`, `sw.js` | generated, never edit |
+| `index.html`, `manifest.webmanifest` | the page and its manifest, in the root; `<base>` points to `app/` |
+| `app/index.html`, `app/sw.js` | forward the former address `/app/` to the root (0020) |
 
 ## Rules of the code
 - An action either returns `[{ t: 'no', why }]` and changes nothing, or a list of events. `ui.js` never changes the state itself, except `told` (last dialogue shown).

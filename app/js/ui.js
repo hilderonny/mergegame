@@ -204,7 +204,7 @@ function renderBoard(events = []) {
       el.dataset.looks = looks;
       const active = !c.lock && (kind === 'gen' || kind === 'chest');
       el.className = `it${active ? ' gen' : ''}${c.lock ? ` ${c.lock}` : ''}${c.ready ? ' rest' : ''}`;
-      el.innerHTML = `<img class="main" src="${sprite(c.lock === 'snow' ? 'schnee' : c.id)}" alt="">${active && kind === 'gen' && !c.ready ? `<span class="badge">${pic('energie1')}</span>` : ''}${c.ready ? '<span class="time"></span>' : ''}`;
+      el.innerHTML = `<img class="main" src="${sprite(c.lock === 'snow' ? 'schnee' : c.id)}" alt="">${active && kind === 'gen' && !c.ready ? `<span class="badge">${pic('energie1')}</span>` : ''}${!c.lock && level === D.maxLevel(chain) ? `<span class="badge crown">${pic('krone')}</span>` : ''}${c.ready ? '<span class="time"></span>' : ''}`;
     }
     el.classList.toggle('wanted', !c.lock && want.has(c.id));
     el.style.width = el.style.height = `${cell}px`;

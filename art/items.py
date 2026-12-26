@@ -927,6 +927,43 @@ def lv(fn, n):
     return lambda: fn(n)
 
 
+CROWN = dict(color='#ffbf2e', rough=0.22, metal=0.55, coat=0.6, emit=0.12)
+
+
+def _crown_wall(n, base, top, r, th=0.13):
+    """Round wall whose upper edge rises to n points."""
+    k = n * 16
+    pts = []
+    for i in range(k):
+        a = TAU * i / k - TAU / 4
+        q = abs(((i / 16) % 1) * 2 - 1)  # 1 at a point, 0 between
+        pts.append((a, base + (top - base) * q))
+    v = []
+    for a, h in pts:
+        f = r + 0.22 * h
+        v += [(r * math.cos(a), r * math.sin(a), 0), (f * math.cos(a), f * math.sin(a), h), ((f - th) * math.cos(a), (f - th) * math.sin(a), h), ((r - th) * math.cos(a), (r - th) * math.sin(a), 0)]
+    fs = []
+    for i in range(k):
+        j = (i + 1) % k
+        for s in range(4):
+            fs.append((4 * i + s, 4 * j + s, 4 * j + (s + 1) % 4, 4 * i + (s + 1) % 4))
+    me = bpy.data.meshes.new('crown')
+    me.from_pydata(v, [], fs)
+    me.update()
+    add(me, CROWN, bev=0.03)
+
+
+def krone(n=6):
+    """Badge for items of the highest level."""
+    gem = dict(color='#d6402f', rough=0.12, coat=1, emit=0.15)
+    _crown_wall(n, 0.5, 1.25, 1.0)
+    torus(1.0, 0.13, CROWN, (0, 0, 0.05))
+    for i in range(n):
+        a = TAU * i / n - TAU / 4
+        ball(0.2, gem if i == 0 else CROWN, (1.28 * math.cos(a), 1.28 * math.sin(a), 1.34))
+        ball((0.17, 0.17, 0.2), gem, (1.1 * math.cos(a), 1.1 * math.sin(a), 0.48))
+
+
 ITEMS = {
     **{f'mech{i + 1}': f for i, f in enumerate((screw, nut, spring, bearing, gear1, gearbox, pulley, motor))},
     **{f'holz{i + 1}': f for i, f in enumerate((cone, twig, logs, planks, crate, bench, door))},
@@ -939,6 +976,6 @@ ITEMS = {
     **{f'juwel{i + 1}': f for i, f in enumerate((gem1, gem2, gem3))},
     **{f'energie{i + 1}': f for i, f in enumerate((energy1, energy2, energy3))},
     **{f'stern{i + 1}': f for i, f in enumerate((xp1, xp2, xp3))},
-    'schnee': snowtile, 'gondel7': cabin,
+    'schnee': snowtile, 'krone': krone, 'gondel7': cabin,
     'kiste1': lv(chest, 1), 'kiste2': lv(chest, 2),
 }

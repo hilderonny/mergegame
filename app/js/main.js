@@ -17,7 +17,7 @@ initFx();
 start(state, (s) => { write(KEY, s); write(`${KEY}-prefs`, settings); }, settings);
 
 // Decode every sprite before play so that nothing pops in while merging.
-const ids = [...Object.entries(D.CHAINS).flatMap(([c, { items }]) => items.map((_, i) => `items/${c}${i + 1}`)), 'items/schnee', ...D.PORTRAITS.map((c) => `chars/${c}`)];
+const ids = [...Object.entries(D.CHAINS).flatMap(([c, { items }]) => items.map((_, i) => `items/${c}${i + 1}`)), 'items/schnee', 'items/krone', ...D.PORTRAITS.map((c) => `chars/${c}`)];
 let n = 0;
 const text = document.getElementById('load');
 await Promise.all(ids.map((id) => new Promise((ok) => {

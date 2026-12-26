@@ -107,6 +107,9 @@ section { position: absolute; inset: 0; transition: opacity .3s, transform .35s 
 .it .badge { position: absolute; inset: auto 1px 1px auto; width: 38%; height: 38%; }
 .it .badge img { inset: 0; width: 100%; height: 100%; animation: pulse 1.8s infinite ease-in-out; }
 @keyframes pulse { 50% { scale: 1.32; opacity: .55; } }
+/* crown: cannot be merged any further */
+.it .badge.crown { inset: auto auto 1px 1px; width: 36%; height: 36%; }
+.it .badge.crown img { animation: none; filter: drop-shadow(0 0 1px #14264a) drop-shadow(0 1px 2px #14264a99); }
 .it.hint { z-index: 3; }
 .it.hint img.main { animation: lean 1.5s infinite ease-in-out; transform-origin: 50% 50%; }
 @keyframes lean { 0%, 75%, 100% { transform: none; } 35% { transform: translate(var(--dx), var(--dy)) scale(1.14); } }

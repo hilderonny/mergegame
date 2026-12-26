@@ -10,6 +10,7 @@ Erste Fassung aus Ronnys Auftrag („Merge-Spiel als PWA, richtig gute Grafik, s
 Vom Genre übernommen ist nur das Spielprinzip. Name, Schauplatz, Figuren, Geschichte, Item-Ketten, Brett, Aufgaben, Oberfläche, Grafik und Musik sind eigenständig.
 
 ## Funktionen
+- **Krone**: Items der höchsten Stufe tragen unten links eine kleine Goldkrone, sie lassen sich nicht weiter mergen.
 - **Brett** 7 × 8: gleiche Items aufeinanderziehen ergibt die nächste Stufe. Schnee verdeckt Felder, Eis hält Items fest; Merges daneben tauen beides auf.
 - **Generatoren** liefern Items für Energie, haben begrenzte Ladungen und eine Pause; zwei gleiche mergen zu einem besseren.
 - **Aufgaben**: 24 Renovierungen in drei Orten, jede verändert das Bild sichtbar und erzählt die Geschichte weiter.

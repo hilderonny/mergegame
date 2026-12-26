@@ -19,7 +19,7 @@ def main():
     for name in sys.argv[4:] or ITEMS:
         reset(7)
         ITEMS[name]()
-        c, s = fit_camera(0, 80, 1.0) if name == 'schnee' else fit_camera()  # board tile, seen from above
+        c, s = fit_camera(*{'schnee': (0, 80, 1.0), 'krone': (0, 24)}.get(name, ()))  # schnee: board tile, seen from above
         world('#eef4ff', '#b9a8a0', 0.75)
         lights(c, s)
         setup(size, size, spp)

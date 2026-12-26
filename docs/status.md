@@ -5,10 +5,14 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 ## Milestones
 | # | Milestone | Plan | State |
 |---|---|---|---|
-| M1 | <title> | – | idea |
+| M1 | Playable game: 3 areas, 24 story tasks, 6 chains, offline PWA | – | done |
+| M2 | Publish on GitHub Pages so that it installs on the phone (owner decides, 0008) | – | idea |
+| M3 | Balancing and feel after the owner's first play sessions | – | idea |
+| M4 | Fourth area with new chains and story | – | idea |
+| M5 | Save export and import between devices | – | idea |
 | LL | Lessons learned: compare with the template, carry improvements back (agenda: `docs/lessons-learned.md`) | – | idea |
 
 Only work list, every idea a row, in order (0005); `LL` stays last (0006). States: idea · planned · in progress · done.
 
 ## Now
-Project not started yet: run `/start-project`. <Afterwards: what is being worked on, what is half-finished, traps.>
+M1 was built directly from the owner's request, without the `/start-project` dialogue and without approved mockups. Decisions 0012 to 0016 are therefore assumptions the owner may overturn. Not yet tested on a real phone.

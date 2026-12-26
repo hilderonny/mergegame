@@ -266,18 +266,19 @@ function renderInfo() {
   let html;
   if (!c) {
     const coach = coachText();
-    html = `${pic(coach ? 'stern1' : 'mech5')}<div><b>${coach?.[0] ?? 'Zwei gleiche ergeben eins'}</b><span>${coach?.[1] ?? 'Zieh gleiche Items aufeinander. Tippe ein Item an, um mehr zu erfahren.'}</span></div>${s.lastSale ? '<button class="small" data-do="undo">Zurückholen</button>' : ''}`;
+    const [title, text] = coach ?? (s.lastSale ? ['Verkauft', D.nameOf(s.lastSale.item.id)] : ['Zwei gleiche ergeben eins', 'Zieh Gleiches aufeinander. Antippen zeigt mehr.']);
+    html = `${pic(coach ? 'stern1' : s.lastSale ? s.lastSale.item.id : 'mech5')}<div><b>${title}</b><span>${text}</span></div>${s.lastSale ? '<button class="small" data-do="undo">Zurückholen</button>' : ''}`;
   } else if (c.lock === 'snow') html = `${pic('schnee')}<div><b>Unter Schnee</b><span>Merge direkt daneben, dann taut es.</span></div>`;
   else {
     const { chain, level } = D.split(c.id);
     const ch = D.CHAINS[chain];
     const text = c.lock ? 'Eingefroren. Zieh das gleiche Item darauf.'
-      : { gen: c.ready ? 'Macht Pause.' : `Tippen: ${D.CHAINS[ch.drops]?.name} für 1 Energie. Noch ${c.left} Ladungen.`, chest: `Tippen zum Auspacken. Noch ${c.left} Funde.`, bonus: `Tippen: +${ch.values?.[level - 1]}. Gemergt gibt es mehr.`, goods: level < D.maxLevel(chain) ? `Stufe ${level} · ${ch.name}` : `Höchste Stufe · ${ch.name}` }[ch.kind];
+      : { gen: c.ready ? 'Macht Pause.' : `Liefert ${D.CHAINS[ch.drops]?.name} für 1 Energie. Noch ${c.left}-mal.`, chest: `Tippen zum Auspacken. Noch ${c.left} Funde.`, bonus: `Tippen: +${ch.values?.[level - 1]}. Gemergt gibt es mehr.`, goods: level < D.maxLevel(chain) ? `Stufe ${level} · ${ch.name}` : `Höchste Stufe · ${ch.name}` }[ch.kind];
     const price = D.sellPrice(c.id);
     const btn = c.lock ? '' : c.ready ? `<button class="small" data-do="rest">${pic('juwel1')}3</button>`
         : ch.kind === 'bonus' ? '<button class="small" data-do="use">Nehmen</button>'
-          : ch.kind === 'goods' ? `<button class="small" data-do="sell">${price ? `${pic('muenze1')}${price}` : 'Weg damit'}</button>` : '';
-    html = `${pic(c.id)}<div><b>${D.nameOf(c.id)}</b><span>${text}</span></div><button class="small plain" data-chain="${c.id}" aria-label="Sammlung">i</button>${btn}`;
+          : ch.kind === 'goods' ? `<button class="small" data-do="sell">${price ? `${pic('muenze1')}${price}` : 'Weg'}</button>` : '';
+    html = `<button class="about" data-chain="${c.id}" aria-label="Alle Stufen zeigen">${pic(c.id)}<i>i</i></button><div><b>${D.nameOf(c.id)}</b><span>${text}</span></div>${btn}`;
   }
   if (box.dataset.h !== html) { box.dataset.h = html; box.innerHTML = html; }
 }
@@ -291,8 +292,8 @@ function coachStep() {
   return E.findPair(s) ? 'merge' : 'tap';
 }
 const coachText = () => ({
-  merge: ['Zieh Gleiches auf Gleiches', 'Aus zwei Items wird ein besseres. Merges tauen Schnee und Eis daneben.'],
-  tap: ['Tippe Lore oder Hackstock an', 'Sie liefern neue Items und kosten je 1 Energie.'],
+  merge: ['Zieh Gleiches auf Gleiches', 'Aus zwei wird ein besseres. Das taut auch Schnee daneben.'],
+  tap: ['Tippe die Lore an', 'Sie liefert neue Items und kostet je 1 Energie.'],
   task: ['Alles beisammen!', 'Tippe oben auf „Bauen!“ und räum den Bahnsteig frei.'],
 }[coachStep()]);
 

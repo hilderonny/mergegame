@@ -2,7 +2,7 @@
 
 **Eine stillgelegte Seilbahn, eine Fahrkarte ohne Absender und eine Gondel, die nie ankam.**
 
-![Talstation, Zirbenhütte und Sternwarte, fertig renoviert](docs/img/schauplaetze.webp)
+![Juna, das Murmeltier Fips und Korbinian vor der verfallenen Talstation](docs/img/titelbild.webp)
 
 Seit vierzig Jahren steht die Silberkarbahn still. Dann findet die Mechanikerin Juna eine Fahrkarte in ihrer Post, ausgestellt für Gondel Sieben. Ausgerechnet für die Gondel, die damals losfuhr und nie ankam. Also packt sie ihr Werkzeug ein und fährt ins Silberkar.
 

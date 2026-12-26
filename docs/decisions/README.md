@@ -34,7 +34,7 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0010](0010-mockups-for-ui-milestones.md) | UI milestones are planned with mockups stored in the repository | accepted |
 | [0011](0011-claude-projects.md) | Claude projects: the repository is the source | accepted |
 | [0012](0012-plain-web-stack.md) | Plain ES modules without build step | assumption |
-| [0013](0013-rendered-3d-art.md) | Art is rendered from 3D models written in Python | assumption |
+| [0013](0013-rendered-3d-art.md) | Art is rendered from 3D models written in Python | accepted |
 | [0014](0014-branch-and-pull-request.md) | Branch with pull request per session | superseded by 0018 |
 | [0015](0015-theme-gondel-sieben.md) | Theme, story and economy of Gondel Sieben | assumption |
 | [0016](0016-balancing.md) | Balancing targets | assumption |

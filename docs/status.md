@@ -16,4 +16,4 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 Only work list, every idea a row, in order (0005); `LL` stays last (0006). States: idea · planned · in progress · done.
 
 ## Now
-M1 was built directly from the owner's request, without the `/start-project` dialogue and without approved mockups. Decisions 0012, 0013, 0015 and 0016 are therefore assumptions the owner may overturn. Not yet tested on a real tablet or phone.
+M1 was built directly from the owner's request, without the `/start-project` dialogue and without approved mockups. Decisions 0012, 0015 and 0016 are therefore assumptions the owner may overturn. Not yet tested on a real tablet or phone.

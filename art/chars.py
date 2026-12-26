@@ -1,5 +1,6 @@
 """Portrait busts of the cast: python chars.py OUT_DIR [size] [samples] [id ...]"""
 import sys
+from functools import partial
 
 from items import BRASS, GLASS, GOLD, STEEL, IRON, WOOL, fluff, yarnm, gear
 from lib import *
@@ -8,23 +9,25 @@ from lib import _bm, bmesh
 BLACK = dict(color='#1a1418', rough=0.12, coat=1)
 
 
-def _shape(x, y, z):
+CHIN = (0.0, 0.30)  # how far the lower face is pushed forward, how much it narrows
+
+
+def _shape(x, y, z, chin=CHIN):
     """Unit sphere -> head: soft cheeks, small chin."""
     t = max(0.0, -z)
     cheek = 1 + 0.05 * math.exp(-((z + 0.3) / 0.28) ** 2)
-    return x * 0.95 * cheek * (1 - 0.30 * t ** 2.2), y * 0.92 * (1 - 0.16 * t ** 2), z * 1.0
+    return x * 0.95 * cheek * (1 - chin[1] * t ** 2.2), y * 0.92 * (1 - 0.16 * t ** 2) - chin[0] * t ** 2, z * 1.0
 
 
-def on_face(x, z, out=0.0):
+def on_face(x, z, out=0.0, chin=CHIN):
     """Point on the front of the head at (x, z), moved outwards by `out`."""
     uz = max(-0.99, min(0.99, z))
-    k = _shape(1, 1, uz)
-    ux = min(0.98, abs(x / k[0]))
+    ux = min(0.98, abs(x / _shape(1, 0, uz, chin)[0]))
     uy = math.sqrt(max(0.0, 1 - uz * uz - ux * ux))
-    return Vector((x, -uy * k[1] - out, z))
+    return Vector((x, _shape(0, -uy, uz, chin)[1] - out, z))
 
 
-def facemat(color, spots):
+def facemat(color, spots, chin=CHIN):
     """Skin with soft painted spots: (x, z, radius, colour, strength, edge 0 soft .. 1 hard)."""
     m = bpy.data.materials.new('face')
     m.use_nodes = True
@@ -38,7 +41,7 @@ def facemat(color, spots):
     for x, z, r, c, strength, edge in spots:
         d = nt.nodes.new('ShaderNodeVectorMath')
         d.operation = 'DISTANCE'
-        d.inputs[1].default_value = on_face(x, z)
+        d.inputs[1].default_value = on_face(x, z, chin=chin)
         nt.links.new(tc.outputs['Object'], d.inputs[0])
         f = nt.nodes.new('ShaderNodeMapRange')
         f.interpolation_type = 'SMOOTHSTEP'
@@ -59,9 +62,10 @@ def facemat(color, spots):
     return m
 
 
-def face(color, iris, brow, blush='#ee7f6c', lashes=False, mouth='smile', freckles=None, brow_r=0.036, nose=0.085, lip='#a5483f'):
+def face(color, iris, brow, blush='#ee7f6c', lashes=False, mouth='smile', freckles=None, brow_r=0.036, nose=0.085, lip='#a5483f', chin=CHIN):
     """Head of radius 1 at the origin, looking towards -y. Returns the plain skin material."""
     sk = mat(color, 0.48, sss=0.18)
+    at = partial(on_face, chin=chin)
     spots = [(s * 0.55, -0.36, 0.27, blush, 0.6, 0.0) for s in (-1, 1)] + [(0, -0.25, 0.2, blush, 0.3, 0.0)]
     if freckles:
         spots += [(s * x, z, 0.024, freckles, 0.75, 0.4) for s in (-1, 1) for x, z in ((0.40, -0.30), (0.50, -0.27), (0.46, -0.36), (0.58, -0.34))]
@@ -69,11 +73,11 @@ def face(color, iris, brow, blush='#ee7f6c', lashes=False, mouth='smile', freckl
     def f(bm):
         bmesh.ops.create_uvsphere(bm, u_segments=72, v_segments=48, radius=1)
         for v in bm.verts:
-            v.co = Vector(_shape(*v.co))
-    add(_bm(f), facemat(color, spots), smooth=True).data.shade_smooth()
+            v.co = Vector(_shape(*v.co, chin))
+    add(_bm(f), facemat(color, spots, chin), smooth=True).data.shade_smooth()
     for s in (-1, 1):
         ball((0.1, 0.13, 0.19), sk, (s * 0.95, 0.06, -0.16), (0, s * 10, s * -18))
-        p = on_face(s * 0.36, -0.08, -0.035)
+        p = at(s * 0.36, -0.08, -0.035)
         with group(p, (4, 0, s * 20)):
             ball((0.185, 0.085, 0.235), dict(color='#fffdfa', rough=0.2, coat=0.6), n=40)
             ball((0.148, 0.05, 0.192), dict(color=iris, rough=0.25, coat=1), (-s * 0.022, -0.052, -0.012), n=40)
@@ -84,11 +88,11 @@ def face(color, iris, brow, blush='#ee7f6c', lashes=False, mouth='smile', freckl
             if lashes:
                 arc.append((s * 0.262, -0.01, 0.105))
             tube(arc, 0.03 if lashes else 0.02, '#2b1a1c', radii=[0.35 + 0.95 * math.sin(math.pi * min(1, i / (len(arc) - 1) * 0.8 + 0.05)) for i in range(len(arc))])
-        pts = [on_face(s * x, z, 0.012) for x, z in ((0.17, 0.27), (0.30, 0.335), (0.44, 0.325), (0.56, 0.245))]
+        pts = [at(s * x, z, 0.012) for x, z in ((0.17, 0.27), (0.30, 0.335), (0.44, 0.325), (0.56, 0.245))]
         tube(pts, brow_r, brow, radii=[0.8, 1.15, 0.95, 0.3])
-    ball((nose, nose * 0.9, nose * 0.85), mat(color, 0.45, sss=0.2), on_face(0, -0.27, 0.01))
+    ball((nose, nose * 0.9, nose * 0.85), mat(color, 0.45, sss=0.2), at(0, -0.27, 0.01))
     if mouth == 'smile':
-        tube([on_face(x, z, 0.004) for x, z in ((-0.2, -0.465), (-0.12, -0.535), (0, -0.56), (0.12, -0.535), (0.2, -0.465))], 0.021, lip, radii=[0.5, 1, 1.1, 1, 0.5])
+        tube([at(x, z, 0.004) for x, z in ((-0.2, -0.465), (-0.12, -0.535), (0, -0.56), (0.12, -0.535), (0.2, -0.465))], 0.021, lip, radii=[0.5, 1, 1.1, 1, 0.5])
     elif mouth == 'open':
         n = 22
         rim = [(0.205 * math.cos(math.pi * i / n), -0.475 - 0.175 * math.sin(math.pi * i / n) ** 0.9) for i in range(n + 1)]
@@ -96,7 +100,7 @@ def face(color, iris, brow, blush='#ee7f6c', lashes=False, mouth='smile', freckl
 
         def patch(outline, m, out):
             c = (sum(p[0] for p in outline) / len(outline), sum(p[1] for p in outline) / len(outline))
-            vs = [on_face(*c, out)] + [on_face(c[0] + (x - c[0]) * k, c[1] + (z - c[1]) * k, out) for k in (0.5, 1) for x, z in outline]
+            vs = [at(*c, out)] + [at(c[0] + (x - c[0]) * k, c[1] + (z - c[1]) * k, out) for k in (0.5, 1) for x, z in outline]
             q = len(outline)
             fs = [(0, 1 + i, 1 + (i + 1) % q) for i in range(q)] + [(1 + i, 1 + q + i, 1 + q + (i + 1) % q, 1 + (i + 1) % q) for i in range(q)]
             me = bpy.data.meshes.new('p')
@@ -107,7 +111,7 @@ def face(color, iris, brow, blush='#ee7f6c', lashes=False, mouth='smile', freckl
         patch([(x * 0.6, -0.622 + (z + 0.622) * 0.42) for x, z in [(0.2 * math.cos(TAU * i / 20), -0.60 + 0.07 * math.sin(TAU * i / 20)) for i in range(20)]], dict(color='#ec7f82', rough=0.5), 0.01)
         teeth = [(0.165 * math.cos(math.pi * i / 12), -0.497 - 0.045 * math.sin(math.pi * i / 12)) for i in range(13)]
         patch(teeth, dict(color='#ffffff', rough=0.3), 0.014)
-        tube([on_face(x, z, 0.006) for x, z in outline], 0.013, lip, closed=True)
+        tube([at(x, z, 0.006) for x, z in outline], 0.013, lip, closed=True)
     return sk
 
 
@@ -139,7 +143,7 @@ def body(c, w=1.25, m=None):
 def juna():
     hair = mat('#c8552b', 0.42, color2='#a8401f', bscale=3, stretch=(2, 2, .4), coat=0.25)
     dark = mat('#a03c1e', 0.5)
-    sk = face('#f7c9a6', '#2f9a78', dark, lashes=True, mouth='open', freckles='#c47c52', brow_r=0.032, nose=0.07)
+    sk = face('#f7c9a6', '#2f9a78', dark, lashes=True, mouth='open', freckles='#c47c52', brow_r=0.032, nose=0.07, chin=(0.45, 0.18))
     # hair: skull, side parting, swept fringe, loose locks beside the face
     ball((0.985, 0.93, 1.0), hair, (0, 0.17, 0.09), n=48)
     ball((0.86, 0.6, 0.8), hair, (0, 0.45, -0.35), n=40)

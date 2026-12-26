@@ -1,6 +1,6 @@
 # 0014 – Branch with pull request per session
 
-- **Status:** assumption
+- **Status:** superseded by 0018
 - **Date:** 2026-12-26
 
 ## Context

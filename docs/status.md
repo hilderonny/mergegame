@@ -6,7 +6,7 @@ _Read at the start of every session, updated at the end (`/close-session`). Curr
 | # | Milestone | Plan | State |
 |---|---|---|---|
 | M1 | Playable game: 3 areas, 24 story tasks, 6 chains, offline PWA | – | done |
-| M2 | Publish on GitHub Pages (0017): live; check install on a phone | – | in progress |
+| M2 | Publish on GitHub Pages (0017, 0019): live; check install on a phone | – | in progress |
 | M3 | Balancing and feel after the owner's first play sessions | – | idea |
 | M4 | Fourth area with new chains and story | – | idea |
 | M5 | Save export and import between devices | – | idea |

@@ -25,7 +25,7 @@ npm run build    # refresh sw.js after changes in app/
 4. **Lessons learned** (`LL`, always last): process insights go to `docs/lessons-learned.md` as they come up.
 
 One session per milestone (0007).
-Push directly to `main`; every push publishes the game (0017, 0018).
+Push directly to `main`; every push publishes the game (0018, 0019).
 
 ## Rules
 - Every fact lives in exactly one place (schema, data layer, config); everything else references it.

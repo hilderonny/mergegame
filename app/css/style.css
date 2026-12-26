@@ -142,7 +142,7 @@ section { position: absolute; inset: 0; transition: opacity .3s, transform .35s 
 #toast.on { opacity: 1; translate: -50% 0; }
 #talk { position: absolute; inset: 0; z-index: 80; background: linear-gradient(#0000 25%, #0b1630c0 80%); cursor: pointer; }
 #talk .who { position: absolute; bottom: calc(var(--bottom) + 128px); width: 66%; animation: rise .3s cubic-bezier(.2, 1.2, .4, 1); filter: drop-shadow(0 6px 16px #0009); -webkit-mask: linear-gradient(#000 84%, #0000); mask: linear-gradient(#000 84%, #0000); }
-#talk .who.l { left: -3%; } #talk .who.r { right: -3%; scale: -1 1; }
+#talk .who.l { left: -3%; } #talk .who.r { right: -3%; }
 @keyframes rise { from { translate: 0 30px; opacity: 0; } }
 #talk .say { position: absolute; left: 12px; right: 12px; bottom: calc(var(--bottom) + 16px); min-height: 140px; padding: 24px 18px 26px; border-radius: 14px; background: var(--papier); box-shadow: 0 8px 26px #0008; font-size: 18px; line-height: 1.4; }
 #talk .tag { position: absolute; top: -17px; left: 14px; padding: 6px 14px 7px; border-radius: 8px; font: 17px/1.1 Bree, serif; color: #fff; background: var(--email); box-shadow: inset 0 0 0 2px #ffffff90; }

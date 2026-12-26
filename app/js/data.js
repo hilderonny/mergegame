@@ -65,6 +65,15 @@ export const CAST = {
 export const portrait = (who, side) => (side === 'r' ? `${who}-r` : who);
 export const PORTRAITS = ['juna', 'korbi-r', 'edda-r', 'fips', 'fips-r'];
 
+/** Collection: groups of chain kinds and the gems for a complete chain, once each (0024). */
+export const ALBUM = [
+  { name: 'Fundstücke', kinds: ['goods'], gems: 15 },
+  { name: 'Quellen', kinds: ['gen'], gems: 10 },
+  { name: 'Belohnungen', kinds: ['bonus', 'chest'], gems: 5 },
+];
+/** Look of the collection per area id. */
+export const ALBUM_LOOK = { 1: 'tickets', 2: 'shelf', 3: 'tickets' };
+
 export const AREAS = [
   { id: 1, name: 'Talstation Silberkar', open: 'Die Seilbahn steht seit vierzig Jahren still.' },
   { id: 2, name: 'Zirbenhütte', open: 'Mittelstation. Hier soll es einmal nach Kakao geduftet haben.' },

@@ -2,7 +2,7 @@
 // `now` in ms and `rnd` () => [0,1), and returns a list of events for the UI. A refused action returns
 // a single { t: 'no', why } event and leaves the state untouched.
 import {
-  AREAS, BAG_MAX, BAG_START, CHAINS, CHEST_LEVELS, COLS, ENERGY_MAX, ENERGY_MS, ENERGY_STEP, ENERGY_STEPS, GEN_LEVELS, LEVEL_GIFTS, PASSENGERS,
+  ALBUM, AREAS, BAG_MAX, BAG_START, CHAINS, CHEST_LEVELS, COLS, ENERGY_MAX, ENERGY_MS, ENERGY_STEP, ENERGY_STEPS, GEN_LEVELS, LEVEL_GIFTS, PASSENGERS,
   ROWS, START_BOARD, TASKS, TASKS_PER_AREA, UNLOCK, chainOf, maxLevel, sellPrice, split, units, xpNeeded,
 } from './data.js';
 
@@ -53,7 +53,7 @@ export function newGame(now) {
   const s = {
     v: VERSION, uid: 1, board: [], bag: [], bagSize: BAG_START, inbox: [],
     energy: ENERGY_MAX, energyUps: 0, energyAt: now, coins: 40, gems: 12, xp: 0, level: 1,
-    task: 0, told: -1, orders: [], orderNo: 0, seen: [], shop: { level: 0, offers: [] },
+    task: 0, told: -1, orders: [], orderNo: 0, seen: [], claimed: [], shop: { level: 0, offers: [] },
     stats: { taps: 0, merges: 0, orders: 0 }, lastSale: null,
   };
   for (const cell of START_BOARD.flat()) {
@@ -329,6 +329,18 @@ export function unstash(s, k) {
   return [{ t: 'unstash', at }];
 }
 
+/** Collection: a chain is complete once every level has been seen. */
+export const isComplete = (s, chain) => CHAINS[chain].items.every((_, i) => s.seen.includes(chain + (i + 1)));
+export const setGems = (chain) => ALBUM.find((g) => g.kinds.includes(CHAINS[chain].kind)).gems;
+export const openSets = (s) => Object.keys(CHAINS).filter((c) => !s.claimed.includes(c) && isComplete(s, c));
+
+export function claimSet(s, chain) {
+  if (!openSets(s).includes(chain)) return no('');
+  s.claimed.push(chain);
+  s.gems += setGems(chain);
+  return [{ t: 'claim', chain, gems: setGems(chain) }];
+}
+
 export const energyMax = (s) => ENERGY_MAX + s.energyUps * ENERGY_STEP;
 export const energyMaxPrice = (s) => ENERGY_STEPS[s.energyUps] ?? null;
 
@@ -420,8 +432,28 @@ export function load(data) {
   };
   const ok = [...data.board.filter(Boolean), ...data.bag].every((c) => known(c.id)) && data.inbox.every(known);
   if (!ok) return null;
+  data.claimed ??= []; // saves from before 0024
   data.energyUps ??= 0; // saves from before 0023
   delete data.daily; // saves from before 0021
   for (const c of data.board) if (c) delete c.globe;
   return data;
+}
+
+const GAME = 'gondel-sieben';
+/** Text of a transfer file for another device. */
+export const exportSave = (s, now) => JSON.stringify({ game: GAME, savedAt: now, state: s });
+
+/** Reads a transfer file: { savedAt, state }, or null if it is not one. Its texts reach the page, so markup is refused. */
+export function importSave(text) {
+  try {
+    const { game, savedAt, state } = JSON.parse(text);
+    const clean = (v) => (v && typeof v === 'object' ? Object.entries(v).every(([k, w]) => clean(k) && clean(w)) : !/[<>&"'`]/.test(String(v)));
+    const numbers = ['uid', 'energy', 'energyAt', 'coins', 'gems', 'xp', 'level', 'task', 'told', 'bagSize'];
+    if (game !== GAME || !Number.isFinite(savedAt) || !clean(state) || !numbers.every((k) => Number.isFinite(state[k]))) return null;
+    if (!['orders', 'seen', 'bag', 'inbox'].every((k) => Array.isArray(state[k])) || !Array.isArray(state.shop?.offers)) return null;
+    const loaded = load(state);
+    return loaded && { savedAt, state: loaded };
+  } catch {
+    return null;
+  }
 }

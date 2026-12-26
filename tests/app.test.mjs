@@ -12,7 +12,7 @@ const has = (f) => assert.ok(existsSync(new URL(f, app)) && statSync(new URL(f, 
 
 test('every item, character and area state has its picture', () => {
   for (const [c, { items }] of Object.entries(CHAINS)) items.forEach((_, i) => has(`img/items/${c}${i + 1}.webp`));
-  for (const i of ['schnee', 'krone']) has(`img/items/${i}.webp`);
+  for (const i of ['schnee', 'krone', 'album']) has(`img/items/${i}.webp`);
   for (const c of PORTRAITS) has(`img/chars/${c}.webp`);
   for (const a of AREAS) for (let n = 0; n <= TASKS_PER_AREA; n++) { has(`img/areas/${a.id}-${n}.webp`); if (n) assert.ok(PINS[a.id][n].px > 0); }
 });

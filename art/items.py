@@ -964,6 +964,20 @@ def krone(n=6):
         ball((0.17, 0.17, 0.2), gem, (1.1 * math.cos(a), 1.1 * math.sin(a), 0.48))
 
 
+def album():
+    """Button of the collection: a booklet with a ticket as bookmark."""
+    red = dict(color='#d6402f', rough=0.4, coat=0.5)
+    with group((0, 0, 0), (62, 0, 0)):
+        poly(rrect(2.0, 2.6, 0.16), 0.1, red, (0, 0, 0), bev=0.04)
+        poly(rrect(1.86, 2.44, 0.08), 0.36, dict(color='#fff3d6', rough=0.8), (0.04, 0, 0.1), bev=0.02)
+        poly(rrect(2.0, 2.6, 0.16), 0.1, red, (0, 0, 0.46), bev=0.04)
+        box((0.16, 2.6, 0.56), red, (-0.98, 0, 0), bev=0.06)
+        poly(rrect(1.3, 1.5, 0.12), 0.05, dict(color='#fff8e8', rough=0.6), (0.1, 0.1, 0.55), bev=0.02)
+        star = [((0.52 if i % 2 == 0 else 0.23) * math.sin(TAU * i / 10) + 0.1, (0.52 if i % 2 == 0 else 0.23) * math.cos(TAU * i / 10) + 0.1) for i in range(10)]
+        poly(star, 0.1, CROWN, (0, 0, 0.59), bev=0.03)
+        poly(rrect(0.5, 1.2, 0.06), 0.05, dict(color='#138a8c', rough=0.5), (0.5, 1.1, 0.26), bev=0.01)
+
+
 ITEMS = {
     **{f'mech{i + 1}': f for i, f in enumerate((screw, nut, spring, bearing, gear1, gearbox, pulley, motor))},
     **{f'holz{i + 1}': f for i, f in enumerate((cone, twig, logs, planks, crate, bench, door))},
@@ -976,6 +990,6 @@ ITEMS = {
     **{f'juwel{i + 1}': f for i, f in enumerate((gem1, gem2, gem3))},
     **{f'energie{i + 1}': f for i, f in enumerate((energy1, energy2, energy3))},
     **{f'stern{i + 1}': f for i, f in enumerate((xp1, xp2, xp3))},
-    'schnee': snowtile, 'krone': krone, 'gondel7': cabin,
+    'schnee': snowtile, 'krone': krone, 'album': album, 'gondel7': cabin,
     'kiste1': lv(chest, 1), 'kiste2': lv(chest, 2),
 }

@@ -45,3 +45,4 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0021](0021-no-retention-hooks.md) | No retention hooks, occasional play | accepted |
 | [0022](0022-tablet-first.md) | Upright tablet is the main format | accepted |
 | [0023](0023-energy-maximum.md) | Energy countdown and a larger maximum for coins | accepted |
+| [0024](0024-collection.md) | Collection with a look per place | accepted |

@@ -136,6 +136,33 @@ test('energy maximum: grows step by step for coins, then ends', () => {
   assert.equal(E.load(s).energyUps, 0);
 });
 
+test('collection: a complete chain pays its gems once', () => {
+  const s = empty();
+  s.seen = ['lore1', 'lore2'];
+  assert.equal(E.claimSet(s, 'lore')[0].t, 'no');
+  s.seen.push('lore3');
+  assert.deepEqual(E.openSets(s), ['lore']);
+  const gems = s.gems;
+  assert.equal(E.claimSet(s, 'lore')[0].t, 'claim');
+  assert.equal(s.gems, gems + 10);
+  assert.equal(E.claimSet(s, 'lore')[0].t, 'no');
+  delete s.claimed;
+  assert.deepEqual(E.load(s).claimed, []);
+});
+
+test('transfer file: round trip, foreign files and markup are refused', () => {
+  const s = E.newGame(T0);
+  E.tick(s, T0, rng(1));
+  s.task = 9;
+  E.tick(s, T0, rng(2));
+  const back = E.importSave(E.exportSave(s, T0));
+  assert.equal(back.savedAt, T0);
+  assert.deepEqual(back.state, s);
+  for (const bad of ['', 'null', '{}', JSON.stringify(s)]) assert.equal(E.importSave(bad), null);
+  s.orders[0].who = '<img src=x onerror=alert(1)>';
+  assert.equal(E.importSave(E.exportSave(s, T0)), null);
+});
+
 test('no pull to come back: absence changes nothing but refills (0021)', () => {
   const s = E.newGame(T0);
   E.tick(s, T0, rng(1));

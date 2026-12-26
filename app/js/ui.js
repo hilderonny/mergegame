@@ -59,9 +59,13 @@ function act(events) {
   return true;
 }
 
+let openCount = null; // complete chains whose gems are waiting
 function commit(events) {
   render(events);
   for (const e of events) play(e);
+  const open = E.openSets(s);
+  if (openCount !== null && open.length > openCount) toast(`Reihe komplett: ${D.CHAINS[open.at(-1)].name}. In der Sammlung warten Edelsteine.`);
+  openCount = open.length;
   save(s);
 }
 
@@ -89,6 +93,7 @@ function play(e) {
     case 'rest': toast('Leer! Nach einer kurzen Pause geht es weiter.'); break;
     case 'buy': sfx('coin'); if (e.offer.id !== 'energie') toast('Liegt in der Post.'); break;
     case 'bag': sfx('coin'); break;
+    case 'claim': sfx('level'); toast(`${e.gems} Edelsteine erhalten`); break;
     case 'energyMax': sfx('level'); toast(`Bis zu ${e.max} Energie`); break;
     case 'orderDone':
       sfx('done');
@@ -393,6 +398,7 @@ function bind() {
     if (d.go === 'scene') return view('scene');
     if (d.go === 'inbox') return s.inbox.length ? act(E.takeInbox(s)) : toast('Keine Post. Belohnungen landen hier.');
     if (d.go === 'bag') return bagCard();
+    if (d.go === 'album') return albumCard();
     if (d.go === 'shop') return shopCard();
     if (d.do === 'sell') { const i = sel; sel = -1; return act(E.sell(s, i)); }
     if (d.do === 'undo') return act(E.undoSale(s));
@@ -552,11 +558,12 @@ function talk(lines) {
 // ------------------------------------------------------------------ cards
 let closeCard = null;
 /** Shows a card; resolves when it is closed. `onClick` gets every button click inside. */
-function modal(html, onClick) {
+function modal(html, onClick, look = '') {
   closeCard?.();
   return new Promise((done) => {
     const m = $('#modal');
     m.innerHTML = `<div class="card" role="dialog">${html}${html.includes('data-close') ? '' : '<button class="x" data-close aria-label="Schließen">✕</button>'}</div>`;
+    m.className = look;
     m.hidden = false;
     closeCard = () => { closeCard = null; m.hidden = true; m.onclick = null; hand(); done(); };
     m.onclick = (e) => {
@@ -573,6 +580,31 @@ function chainCard(id) {
   const from = ch.from && D.nameOf(`${ch.from}1`);
   modal(`<h2>${ch.name}</h2><p>${from ? `Quelle: ${from}` : ch.kind === 'gen' ? `Liefert ${D.CHAINS[ch.drops].name}. Zwei gleiche mergen für mehr Ladungen.` : 'Je höher die Stufe, desto mehr steckt drin.'}</p>
     <div class="goods">${ch.items.map((n, i) => { const known = s.seen.includes(chain + (i + 1)); return `<div class="slot${known ? '' : ' unknown'}${i + 1 === level ? ' now' : ''}">${pic(chain + (i + 1))}${known || i + 1 === level ? n : '???'}</div>`; }).join('')}</div>`);
+}
+
+/** Collection of all items; its look follows the place the player is at. */
+function albumCard() {
+  const set = (id) => {
+    const { name, items } = D.CHAINS[id];
+    const known = items.map((_, i) => s.seen.includes(id + (i + 1)));
+    const count = known.filter(Boolean).length;
+    const taken = s.claimed.includes(id);
+    const gems = E.setGems(id);
+    const pay = taken ? '<span class="pay">Vollständig ✓</span>'
+      : count === items.length ? `<button class="take" data-take="${id}">${pic('juwel1')}${gems} abholen</button>`
+        : `<span class="pay" aria-label="Belohnung: ${gems} Edelsteine">${pic('juwel1')}${gems}</span>`;
+    return `<div class="set${items.length < 4 ? ' short' : ''}${taken ? ' done' : ''}" data-set="${id}"><h4>${name}</h4>
+      <div class="items">${items.map((n, i) => `<button class="one${known[i] ? '' : ' unknown'}" data-name="${known[i] ? `${n}, Stufe ${i + 1}` : 'Noch nicht entdeckt'}" aria-label="${known[i] ? n : 'Noch nicht entdeckt'}">${pic(id + (i + 1))}</button>`).join('')}</div>
+      <div class="stub"><span class="count">${count} von ${items.length}</span>${pay}</div>${count === items.length ? '<span class="stamp">Komplett</span>' : ''}</div>`;
+  };
+  modal(`<header><h2>Sammlung</h2><span class="purse">${pic('juwel1')}<b>${s.gems}</b></span><button class="x" data-close aria-label="Schließen">✕</button></header>
+    <div class="sets">${D.ALBUM.map((g) => `<h3>${g.name}</h3><div class="group">${Object.keys(D.CHAINS).filter((c) => g.kinds.includes(D.CHAINS[c].kind)).map(set).join('')}</div>`).join('')}</div>`, (b) => {
+    if (b.dataset.name) { sfx('tap'); toast(b.dataset.name); return; }
+    if (b.dataset.take && act(E.claimSet(s, b.dataset.take))) {
+      $(`[data-set=${b.dataset.take}]`).outerHTML = set(b.dataset.take);
+      $('#modal .purse b').textContent = s.gems;
+    }
+  }, `album ${D.ALBUM_LOOK[shownArea]}`);
 }
 
 function bagCard() {
@@ -615,6 +647,8 @@ function settingsCard() {
   const sw = (k, label) => `<div class="row"><span>${label}</span><button class="switch" role="switch" aria-checked="${settings[k]}" data-sw="${k}" aria-label="${label}"></button></div>`;
   let sure = false;
   modal(`<h2>Einstellungen</h2>${sw('music', 'Musik')}${sw('sfx', 'Geräusche')}
+    <div class="row"><span>Spielstand als Datei sichern</span><button class="small" data-export>Sichern</button></div>
+    <div class="row"><span>Spielstand aus Datei laden</span><button class="small" data-import>Laden</button></div>
     <div class="row"><span>Als App installieren</span><button class="small" data-install>Installieren</button></div>
     <div class="row"><span>Neues Spiel (löscht den Stand)</span><button class="small" data-reset>Löschen</button></div>`, async (b) => {
     if (b.dataset.sw) {
@@ -624,14 +658,46 @@ function settingsCard() {
       setAudio(k, settings[k]);
       sfx('tap');
       save(s);
-    } else if ('install' in b.dataset) {
+    } else if ('export' in b.dataset) exportGame();
+    else if ('import' in b.dataset) importGame();
+    else if ('install' in b.dataset) {
       if (installEvent) { installEvent.prompt(); installEvent = null; } else toast('Im Browsermenü „Zum Startbildschirm hinzufügen“ wählen.');
     } else if ('reset' in b.dataset) {
       if (!sure) { sure = true; b.textContent = 'Wirklich?'; return; }
-      save(null);
-      location.reload();
+      restart(null);
     }
   });
+}
+
+/** Replace the saved game and start again; the running one must not be saved any more. */
+function restart(state) {
+  save(state);
+  save = () => {};
+  location.reload();
+}
+
+/** The share sheet reaches the other device directly (AirDrop, Files); elsewhere the file is downloaded. */
+async function exportGame() {
+  const file = new File([E.exportSave(s, now())], `gondel-sieben-level-${s.level}.txt`, { type: 'text/plain' });
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+  toast('Datei gesichert. Öffne sie auf dem anderen Gerät im Spiel unter „Laden“.');
+}
+
+function importGame() {
+  const input = Object.assign(document.createElement('input'), { type: 'file' }); // no filter: iPadOS greys out too much
+  input.onchange = async () => {
+    const found = E.importSave(await input.files[0].text().catch(() => ''));
+    if (!found) { toast('Das ist kein Spielstand von Gondel Sieben.'); return; }
+    const row = (label, g) => `<div class="row"><span>${label}</span><b>Level ${g.level}, ${Math.min(g.task, D.TASKS.length)} von ${D.TASKS.length} Aufgaben</b></div>`;
+    modal(`<h2>Spielstand laden?</h2><p>Der Stand auf diesem Gerät wird ersetzt.</p>${row(`Datei vom ${new Date(found.savedAt).toLocaleDateString('de-DE')}`, found.state)}${row('Dieses Gerät', s)}
+      <div class="choice"><button class="big alt" data-close>Abbrechen</button><button class="big" data-load>Laden</button></div>`, (b) => { if ('load' in b.dataset) restart(found.state); });
+  };
+  input.click();
 }
 
 // ------------------------------------------------------------------ small effects

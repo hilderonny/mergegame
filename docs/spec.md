@@ -14,11 +14,15 @@ Vom Genre übernommen ist nur das Spielprinzip. Name, Schauplatz, Figuren, Gesch
 - **Generatoren** liefern Items für Energie, haben begrenzte Ladungen und eine Pause; zwei gleiche mergen zu einem besseren.
 - **Aufgaben**: 24 Renovierungen in drei Orten, jede verändert das Bild sichtbar und erzählt die Geschichte weiter.
 - **Fahrgäste** geben laufend Zufallsaufträge für Münzen und Erfahrung, auch nach dem Ende der Geschichte.
-- **Wirtschaft**: Energie, Münzen, Edelsteine, Erfahrung und Level, Lager, Kiosk, Schneekugeln, Tagespost.
-- **Komfort**: Einstieg mit Zeigehand, Hinweise, Sammlung je Kette, Verkauf mit Rückholen, automatisches Speichern.
+- **Wirtschaft**: Energie, Münzen, Edelsteine, Erfahrung und Level, Lager, Kiosk. Neue Ware im Kiosk kommt mit jedem Level, nicht nach Uhrzeit.
+- **Komfort**: Einstieg mit Zeigehand, Hinweis auf ein Merge-Paar nach zwei Sekunden Ruhe, Sammlung je Kette, Verkauf mit Rückholen, automatisches Speichern.
 - **Klang**: eigene Musik und Geräusche, beides abschaltbar.
 
+## Grundsatz: gelegentlich spielen
+Das Spiel soll keinen Suchtfaktor haben und keine Dauerbindung aufbauen. Man spielt, wenn man Lust hat, und verpasst in der Pause nichts.
+
 ## Abgrenzung (nicht bauen)
+- Keine Tages-Streaks oder Tagesgeschenke, keine befristeten Angebote, keine Zufallskisten zum Kaufen, keine Erinnerungen zum Weiterspielen.
 - Kein Echtgeld, keine Werbung, kein Konto, kein Server, keine Statistik über Spieler.
 - Nichts aus Merge Mansion oder anderen Spielen: keine Namen, Figuren, Texte, Grafiken, Level.
 

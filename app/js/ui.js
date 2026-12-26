@@ -20,6 +20,8 @@ let shownArea = 1;
 let cell = 50;
 let busy = false; // a scene sequence is running
 let idleSince = Date.now();
+let hinted = null; // uids of the pair that is moving
+let hintTurn = 0;
 const els = new Map(); // uid -> element
 const now = () => Date.now();
 const rnd = Math.random;
@@ -34,15 +36,11 @@ export function start(state, saveFn, prefs) {
   showArea(shownArea, 0);
   render();
   setInterval(second, 1000);
+  setInterval(hint, 200);
 }
 
 export async function enter() {
   await tellBefore();
-  const day = Math.floor((now() - new Date().getTimezoneOffset() * 60000) / 864e5);
-  if (s.task >= 1) {
-    const [ev] = E.claimDaily(s, day);
-    if (ev.t === 'daily') { commit([]); dailyCard(ev); }
-  }
 }
 
 // ------------------------------------------------------------------ actions and events
@@ -82,8 +80,6 @@ function play(e) {
     }
     case 'spawn': sfx('spawn'); break;
     case 'thaw': case 'free': sfx('thaw'); sparks(...at, 12, 'ice'); break;
-    case 'globe': sfx('thaw'); toast('Eine Schneekugel! Tippe sie an, bevor sie schmilzt.'); break;
-    case 'globeOpen': sfx('coin'); sparks(...at, 18, 'ice'); break;
     case 'collect': sfx('coin'); flyTo(at, e.gives, e.n); break;
     case 'sell': sfx('coin'); if (e.price) flyTo(at, 'coins', e.price); break;
     case 'move': case 'swap': case 'stash': case 'unstash': case 'unsell': sfx('drop'); break;
@@ -170,7 +166,7 @@ function renderHud() {
   $('#lvl b').textContent = s.level;
   $('#ring').style.strokeDasharray = `${(s.xp / D.xpNeeded(s.level)) * 100} 100`;
   $('#hEnergy b').textContent = s.energy;
-  $('#hEnergy small').textContent = s.energy < D.ENERGY_MAX ? mmss(s.energyAt + D.ENERGY_MS - now()) : 'voll';
+  $('#hEnergy small').textContent = s.energy < D.ENERGY_MAX ? '' : 'voll';
   $('#hCoins b').textContent = s.coins;
   $('#hGems b').textContent = s.gems;
 }
@@ -199,14 +195,14 @@ function renderBoard(events = []) {
     }
     const { chain, level } = D.split(c.id);
     const kind = D.CHAINS[chain].kind;
-    const looks = `${c.id}|${c.lock ?? ''}|${c.globe ? 1 : 0}|${c.ready ? 1 : 0}`;
+    const looks = `${c.id}|${c.lock ?? ''}|${c.ready ? 1 : 0}`;
     if (el.dataset.looks !== looks) {
       el.dataset.looks = looks;
       const active = !c.lock && (kind === 'gen' || kind === 'chest');
-      el.className = `it${active ? ' gen' : ''}${c.lock ? ` ${c.lock}` : ''}${c.globe ? ' globe' : ''}${c.ready ? ' rest' : ''}`;
-      el.innerHTML = `<img class="main" src="${sprite(c.lock === 'snow' ? 'schnee' : c.id)}" alt="">${active && kind === 'gen' && !c.ready ? `<span class="badge">${pic('energie1')}</span>` : ''}${c.ready || c.globe ? '<span class="time"></span>' : ''}`;
+      el.className = `it${active ? ' gen' : ''}${c.lock ? ` ${c.lock}` : ''}${c.ready ? ' rest' : ''}`;
+      el.innerHTML = `<img class="main" src="${sprite(c.lock === 'snow' ? 'schnee' : c.id)}" alt="">${active && kind === 'gen' && !c.ready ? `<span class="badge">${pic('energie1')}</span>` : ''}${c.ready ? '<span class="time"></span>' : ''}`;
     }
-    el.classList.toggle('wanted', !c.lock && !c.globe && want.has(c.id));
+    el.classList.toggle('wanted', !c.lock && want.has(c.id));
     el.style.width = el.style.height = `${cell}px`;
     const to = `translate(${xy(i)[0]}px,${xy(i)[1]}px)`;
     if (fresh && from.has(i)) {
@@ -229,7 +225,7 @@ function renderBoard(events = []) {
 
 function times() {
   for (const c of s.board) {
-    const until = c?.ready ?? c?.globe;
+    const until = c?.ready;
     if (until) { const t = els.get(c.uid)?.querySelector('.time'); if (t) t.textContent = mmss(until - now()); }
   }
 }
@@ -267,11 +263,9 @@ function renderInfo() {
     const { chain, level } = D.split(c.id);
     const ch = D.CHAINS[chain];
     const text = c.lock ? 'Eingefroren. Zieh das gleiche Item darauf.'
-      : c.globe ? 'In der Schneekugel. Kaufen, bevor sie schmilzt?'
-        : { gen: c.ready ? 'Macht Pause.' : `Tippen: ${D.CHAINS[ch.drops]?.name} für 1 Energie. Noch ${c.left} Ladungen.`, chest: `Tippen zum Auspacken. Noch ${c.left} Funde.`, bonus: `Tippen: +${ch.values?.[level - 1]}. Gemergt gibt es mehr.`, goods: level < D.maxLevel(chain) ? `Stufe ${level} · ${ch.name}` : `Höchste Stufe · ${ch.name}` }[ch.kind];
+      : { gen: c.ready ? 'Macht Pause.' : `Tippen: ${D.CHAINS[ch.drops]?.name} für 1 Energie. Noch ${c.left} Ladungen.`, chest: `Tippen zum Auspacken. Noch ${c.left} Funde.`, bonus: `Tippen: +${ch.values?.[level - 1]}. Gemergt gibt es mehr.`, goods: level < D.maxLevel(chain) ? `Stufe ${level} · ${ch.name}` : `Höchste Stufe · ${ch.name}` }[ch.kind];
     const price = D.sellPrice(c.id);
-    const btn = c.lock ? '' : c.globe ? `<button class="small" data-do="use">${pic('juwel1')}${E.globePrice(c.id)}</button>`
-      : c.ready ? `<button class="small" data-do="rest">${pic('juwel1')}3</button>`
+    const btn = c.lock ? '' : c.ready ? `<button class="small" data-do="rest">${pic('juwel1')}3</button>`
         : ch.kind === 'bonus' ? '<button class="small" data-do="use">Nehmen</button>'
           : ch.kind === 'goods' ? `<button class="small" data-do="sell">${price ? `${pic('muenze1')}${price}` : 'Weg damit'}</button>` : '';
     html = `${pic(c.id)}<div><b>${D.nameOf(c.id)}</b><span>${text}</span></div><button class="small plain" data-chain="${c.id}" aria-label="Sammlung">i</button>${btn}`;
@@ -316,22 +310,31 @@ function second() {
   if (ev.length) commit(ev);
   else { renderHud(); times(); }
   hand();
-  if ($('#game').dataset.view === 'board' && !coachStep() && now() - idleSince > 7000) {
-    idleSince = now();
-    const p = E.findPair(s);
-    p?.forEach((i) => {
-      const el = els.get(s.board[i].uid);
-      el.classList.add('hint');
-      setTimeout(() => el.classList.remove('hint'), 1050);
-    });
-  }
 }
+
+/** After a short rest a pair that can be merged leans towards each other, until the next touch. */
+function hint() {
+  const p = $('#game').dataset.view === 'board' && !coachStep() && !drag && now() - idleSince >= D.HINT_MS
+    ? hinted?.map((uid) => s.board.findIndex((c) => c?.uid === uid)) ?? nextPair() : null;
+  const uids = p && !p.includes(-1) ? p.map((i) => s.board[i].uid) : null;
+  if (!uids && hinted) hintTurn++;
+  hinted = uids;
+  for (const [uid, el] of els) el.classList.toggle('hint', !!uids?.includes(uid));
+  uids?.forEach((uid, k) => {
+    const [a, b] = [xy(p[k]), xy(p[1 - k])];
+    const far = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    els.get(uid).style.setProperty('--dx', `${((b[0] - a[0]) / far) * 16}%`);
+    els.get(uid).style.setProperty('--dy', `${((b[1] - a[1]) / far) * 16}%`);
+  });
+}
+const nextPair = () => { const all = E.findPairs(s); return all[hintTurn % all.length] ?? null; };
 
 // ------------------------------------------------------------------ input
 let drag = null;
 const dragging = () => !!drag?.moved;
 
 function bind() {
+  addEventListener('pointerdown', () => { idleSince = now(); }, true);
   const grid = $('#grid');
   const at = (e) => {
     const r = grid.getBoundingClientRect();
@@ -367,7 +370,7 @@ function bind() {
       const to = e.type === 'pointerup' ? at(e) : -1;
       if (to < 0 || to === d.i || s.board[d.i]?.uid !== d.uid) { renderBoard(); return; }
       sel = to;
-      if (!act(E.move(s, d.i, to, now(), rnd))) { sel = d.i; render(); }
+      if (!act(E.move(s, d.i, to))) { sel = d.i; render(); }
       return;
     }
     if (e.type === 'pointerup') tap(d.i);
@@ -414,7 +417,7 @@ function tap(i) {
   const kind = D.chainOf(c.id).kind;
   const again = sel === i;
   sel = i;
-  if (!c.lock && !c.globe && (kind === 'gen' || kind === 'chest')) {
+  if (!c.lock && (kind === 'gen' || kind === 'chest')) {
     const el = els.get(c.uid);
     el.classList.remove('tapped');
     el.getBoundingClientRect();
@@ -422,7 +425,7 @@ function tap(i) {
     if (act(E.use(s, i, now(), rnd)) && !s.board[i]) sel = -1;
     return;
   }
-  if (again && kind === 'bonus' && !c.lock && !c.globe) { act(E.use(s, i, now(), rnd)); return; }
+  if (again && kind === 'bonus' && !c.lock) { act(E.use(s, i, now(), rnd)); return; }
   sfx('tap');
   render();
 }
@@ -582,25 +585,19 @@ function bagCard() {
 
 function shopCard() {
   const gem = E.gemOffers(s);
-  const slot = (o, k, list) => `<button class="slot" data-${list}="${k}"${o.sold ? ' disabled' : ''}>${pic(o.id === 'energie' ? 'energie2' : o.id)}${o.id === 'energie' ? `${o.n} Energie` : D.nameOf(o.id)}<span class="price">${pic(CUR[o.cur ?? 'gems'])}${o.sold ? '–' : o.price}</span></button>`;
-  modal(`<h2>Kiosk</h2><p>Alles nur mit Spielgeld, nie mit echtem.</p><h3>Frisch eingetroffen · neu in ${Math.max(1, Math.ceil((s.shop.at + D.SHOP_MS - now()) / 3600_000))} Std.</h3><div class="goods">${s.shop.offers.map((o, k) => slot(o, k, 'coin')).join('')}</div>
+  const slot = (o, k, list) => `<button class="slot" data-${list}="${k}">${pic(o.id === 'energie' ? 'energie2' : o.id)}${o.id === 'energie' ? `${o.n} Energie` : D.nameOf(o.id)}<span class="price">${pic(CUR[o.cur ?? 'gems'])}${o.price}</span></button>`;
+  modal(`<h2>Kiosk</h2><p>Alles nur mit Spielgeld, nie mit echtem.</p><h3>Frisch eingetroffen · neu mit jedem Level</h3><div class="goods">${s.shop.offers.map((o, k) => slot(o, k, 'coin')).join('')}</div>
     <h3>Für Edelsteine</h3><div class="goods">${gem.map((o, k) => slot(o, k, 'gem')).join('')}</div>`, (b) => {
     const o = b.dataset.coin !== undefined ? s.shop.offers[b.dataset.coin] : gem[b.dataset.gem];
-    if (o && act(E.buy(s, o))) shopCard();
+    if (o && act(E.buy(s, o, rnd))) shopCard();
   });
 }
 
 function energyCard() {
   const o = E.gemOffers(s)[0];
-  const full = Math.max(0, (D.ENERGY_MAX - s.energy) * D.ENERGY_MS);
-  modal(`<h2>Energie</h2><p>${full ? `Eine Energie alle ${D.ENERGY_MS / 1000} Sekunden, voll in etwa ${Math.floor(full / 3600_000)} Std. ${Math.ceil((full % 3600_000) / 60_000)} Min.` : 'Voll aufgeladen.'}</p><div class="gifts"><div>${pic('energie3')}</div></div><button class="big" data-buy>${o.n} Energie für ${o.price} ${pic('juwel1')}</button>`, () => {
-    if (act(E.buy(s, o))) { closeCard?.(); }
+  modal(`<h2>Energie</h2><p>${s.energy < D.ENERGY_MAX ? 'Füllt sich von selbst wieder auf, auch wenn das Spiel zu ist. Verpassen kannst du nichts.' : 'Voll aufgeladen.'}</p><div class="gifts"><div>${pic('energie3')}</div></div><button class="big" data-buy>${o.n} Energie für ${o.price} ${pic('juwel1')}</button>`, () => {
+    if (act(E.buy(s, o, rnd))) { closeCard?.(); }
   });
-}
-
-function dailyCard(e) {
-  sfx('level');
-  modal(`<h2>Tagespost, Tag ${((e.streak - 1) % D.DAILY.length) + 1}</h2><p>Komm morgen wieder, dann wird es mehr.</p><div class="goods">${D.DAILY.map((id, i) => `<div class="slot${i === (e.streak - 1) % D.DAILY.length ? ' now' : ''}">${pic(id)}Tag ${i + 1}</div>`).join('')}</div><h3></h3><button class="big" data-close>Annehmen</button>`);
 }
 
 let installEvent = null;

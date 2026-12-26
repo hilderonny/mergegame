@@ -6,11 +6,9 @@ export const ROWS = 8;
 
 export const ENERGY_MAX = 100;
 export const ENERGY_MS = 90_000; // one point every 90 seconds
+export const HINT_MS = 2000; // rest before a mergeable pair moves
 export const BAG_START = 4;
 export const BAG_MAX = 12;
-export const GLOBE_MS = 60_000;
-export const GLOBE_CHANCE = 0.07;
-export const SHOP_MS = 4 * 3600_000;
 
 /** kind: goods (deliver, sell) · gen (generator) · chest (finite generator) · bonus (tap to collect) */
 export const CHAINS = {
@@ -154,8 +152,6 @@ export const UNLOCK = { mech: 0, holz: 0, kakao: 3, wolle: 8, licht: 10, optik: 
 /** Extra generator copies as level rewards, so that everything can be upgraded by merging. */
 export const LEVEL_GIFTS = { 3: 'stumpf1', 5: 'lore1', 7: 'ofen1', 9: 'schaf1', 11: 'stumpf1', 12: 'lore1', 13: 'geode1', 14: 'koffer1' };
 export const xpNeeded = (level) => 14 + level * 12;
-
-export const DAILY = ['muenze2', 'energie1', 'juwel1', 'kiste1', 'energie2', 'juwel2', 'kiste2'];
 
 /**
  * Start board, bottom rows open, snow towards the summit.

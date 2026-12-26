@@ -20,7 +20,7 @@ let uid = 1000;
 const put = (s, i, id, extra = {}) => { s.board[i] = { id, uid: uid++, ...extra }; };
 
 test('content: every id used anywhere exists', () => {
-  const ids = [...D.TASKS.flatMap((t) => [...t.needs, ...t.gives]), ...D.DAILY, ...Object.values(D.LEVEL_GIFTS), ...D.START_BOARD.flat().filter((c) => c !== '.').map((c) => c.replace(/^[~*]/, ''))];
+  const ids = [...D.TASKS.flatMap((t) => [...t.needs, ...t.gives]), ...Object.values(D.LEVEL_GIFTS), ...D.START_BOARD.flat().filter((c) => c !== '.').map((c) => c.replace(/^[~*]/, ''))];
   for (const id of ids) assert.ok(D.nameOf(id), id);
   assert.equal(D.TASKS.length, D.AREAS.length * D.TASKS_PER_AREA);
   assert.equal(D.START_BOARD.length, D.ROWS);
@@ -40,21 +40,21 @@ test('content: a task only needs chains whose generator is already owned', () =>
 test('merge: two equal items become the next level, unequal ones swap, maximum level swaps', () => {
   const s = empty();
   put(s, 0, 'mech1'); put(s, 1, 'mech1'); put(s, 2, 'holz1');
-  assert.equal(E.move(s, 0, 1, T0, () => 0.99)[0].t, 'merge');
+  assert.equal(E.move(s, 0, 1)[0].t, 'merge');
   assert.equal(s.board[1].id, 'mech2');
   assert.equal(s.board[0], null);
-  assert.equal(E.move(s, 1, 2, T0, () => 0.99)[0].t, 'swap');
+  assert.equal(E.move(s, 1, 2)[0].t, 'swap');
   assert.equal(s.board[2].id, 'mech2');
   put(s, 10, 'mech8'); put(s, 11, 'mech8');
-  assert.equal(E.move(s, 10, 11, T0, () => 0.99)[0].t, 'swap');
+  assert.equal(E.move(s, 10, 11)[0].t, 'swap');
 });
 
 test('snow and ice: locked cells cannot move, ice merges, neighbours thaw step by step', () => {
   const s = empty();
   put(s, 0, 'mech1'); put(s, 1, 'mech1', { lock: 'ice' }); put(s, 2, 'holz3', { lock: 'snow' }); put(s, 8, 'muenze1', { lock: 'ice' });
-  assert.equal(E.move(s, 1, 0, T0, () => 0.9)[0].t, 'no');
-  assert.equal(E.move(s, 0, 2, T0, () => 0.9)[0].t, 'no');
-  E.move(s, 0, 1, T0, () => 0.99);
+  assert.equal(E.move(s, 1, 0)[0].t, 'no');
+  assert.equal(E.move(s, 0, 2)[0].t, 'no');
+  E.move(s, 0, 1);
   assert.equal(s.board[1].id, 'mech2');
   assert.equal(s.board[1].lock, undefined);
   assert.equal(s.board[2].lock, 'ice');
@@ -101,7 +101,7 @@ test('tasks take exactly the needed items, locked ones do not count', () => {
   assert.deepEqual([s.board[0], s.board[2], s.board[3]?.id, s.task], [null, null, 'mech2', 1]);
 });
 
-test('bag, sale with undo, snow globe, daily gift, kiosk', () => {
+test('bag, sale with undo, kiosk', () => {
   const s = empty();
   put(s, 0, 'mech4');
   E.stash(s, 0);
@@ -112,16 +112,33 @@ test('bag, sale with undo, snow globe, daily gift, kiosk', () => {
   E.undoSale(s);
   assert.equal(s.coins, coins);
   assert.equal(s.board[at].id, 'mech4');
-  put(s, 5, 'mech4', { globe: T0 + 10 });
-  E.tick(s, T0 + 11, () => 0);
-  assert.equal(s.board[5].id, 'muenze1');
-  assert.equal(E.claimDaily(s, 100)[0].streak, 1);
-  assert.equal(E.claimDaily(s, 100)[0].t, 'no');
-  assert.equal(E.claimDaily(s, 101)[0].streak, 2);
+  E.tick(s, T0, () => 0);
   const offer = s.shop.offers[0];
   s.coins = offer.price;
-  E.buy(s, offer);
-  assert.equal(E.buy(s, offer)[0].t, 'no');
+  E.buy(s, offer, () => 0.5);
+  assert.notEqual(s.shop.offers[0], offer, 'sold goods are replaced at once');
+  assert.equal(E.buy(s, s.shop.offers[0], () => 0)[0].t, 'no');
+});
+
+test('no pull to come back: absence changes nothing but refills (0021)', () => {
+  const s = E.newGame(T0);
+  E.tick(s, T0, rng(1));
+  s.energy = 3;
+  const before = structuredClone(s);
+  E.tick(s, T0 + 400 * 864e5, rng(2));
+  assert.equal(s.energy, D.ENERGY_MAX);
+  assert.deepEqual({ ...s, energy: 0, energyAt: 0 }, { ...before, energy: 0, energyAt: 0 });
+  assert.ok(E.gemOffers(s).every((o) => !o.id.startsWith('kiste')), 'random contents are not for sale');
+});
+
+test('hint: pairs are found once per item, old saves lose streak and snow globes', () => {
+  const s = empty();
+  for (const [i, id] of [[0, 'mech2'], [1, 'mech2'], [2, 'mech2'], [8, 'holz1'], [20, 'holz1'], [30, 'wolle1']]) put(s, i, id);
+  assert.equal(E.findPairs(s).length, 2);
+  s.daily = { day: 1, streak: 1 };
+  s.board[30].globe = 5;
+  assert.equal(E.load(s).daily, undefined);
+  assert.equal(s.board[30].globe, undefined);
 });
 
 test('save: round trip works, broken saves are rejected', () => {
@@ -148,7 +165,7 @@ export function play(seed, limitDays = 60) {
     const bonus = s.board.findIndex((c) => E.isFree(c) && D.chainOf(c.id).kind === 'bonus');
     if (bonus >= 0) { E.use(s, bonus, now, rnd); continue; }
     const pair = E.findPair(s);
-    if (pair) { E.move(s, ...pair, now, rnd); continue; }
+    if (pair) { E.move(s, ...pair); continue; }
     const free = s.board.filter((c) => !c).length;
     if (s.inbox.length && free > 3) { E.takeInbox(s); continue; }
     if (free < 2) { // sell the cheapest goods that no current task needs

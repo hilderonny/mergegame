@@ -99,22 +99,22 @@ section { position: absolute; inset: 0; transition: opacity .3s, transform .35s 
 .it img { position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: contain; filter: drop-shadow(0 2px 1.5px #14264a59); transition: scale .12s; }
 .it.new img { animation: pop .34s cubic-bezier(.2, 1.7, .4, 1); }
 @keyframes pop { 0% { scale: .2; } 60% { scale: 1.2; } 100% { scale: 1; } }
-.it.hint img { animation: wiggle .5s 2; }
-@keyframes wiggle { 25% { rotate: -9deg; } 75% { rotate: 9deg; } }
 .it.gen img.main { animation: breathe 3s infinite ease-in-out; transform-origin: 50% 90%; }
 @keyframes breathe { 50% { scale: 1.035 .975; } }
 .it.tapped img.main { animation: squash .22s; }
 @keyframes squash { 40% { scale: 1.12 .84; } }
 .it .badge { position: absolute; inset: auto 1px 1px auto; width: 38%; height: 38%; }
-.it .badge img { inset: 0; width: 100%; height: 100%; }
+.it .badge img { inset: 0; width: 100%; height: 100%; animation: pulse 1.8s infinite ease-in-out; }
+@keyframes pulse { 50% { scale: 1.32; opacity: .55; } }
+.it.hint { z-index: 3; }
+.it.hint img.main { animation: lean 1.5s infinite ease-in-out; transform-origin: 50% 50%; }
+@keyframes lean { 0%, 75%, 100% { transform: none; } 35% { transform: translate(var(--dx), var(--dy)) scale(1.14); } }
 .it.rest img.main { filter: grayscale(.85) brightness(.85); animation: none; }
 .it .time { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); padding: 0 5px; border-radius: 6px; font-size: 11px; font-weight: 800; color: #fff; background: #14264ad9; font-variant-numeric: tabular-nums; }
 .it.wanted::before { content: ''; position: absolute; inset: 2px; border-radius: 8px; background: #a6dd9c; box-shadow: inset 0 0 0 2px #57b05d; }
 .it.ice::after { content: ''; position: absolute; inset: 1.5px; border-radius: 9px; background: linear-gradient(135deg, #ffffffd0 0 12%, #bfe4ff66 13% 44%, #ffffff9c 45% 54%, #9fd3ff59 55%); box-shadow: inset 0 0 0 2px #ffffffd9, inset 0 -4px 6px #6fb4ee80; }
 .it.ice img { filter: saturate(.75); }
 .it.snow img { inset: -1%; width: 102%; height: 102%; filter: drop-shadow(0 2px 1px #5c7fae80); }
-.it.globe::after { content: ''; position: absolute; inset: 1px; border-radius: 50%; background: radial-gradient(circle at 32% 24%, #fff 0 7%, #ffffff66 8% 20%, #9fd9ff40 50%, #6fbcf5a6); box-shadow: inset 0 0 0 1.5px #fff; }
-.it.globe img { inset: 17%; width: 66%; height: 66%; }
 .it.gone { transition: transform .25s, opacity .25s; opacity: 0; }
 #hand { position: absolute; z-index: 40; width: 46px; height: 46px; margin: 6px 0 0 6px; pointer-events: none; border-radius: 50%; border: 5px solid #fff; background: #d6402f99; box-shadow: 0 2px 8px #0008; }
 
@@ -133,6 +133,7 @@ section { position: absolute; inset: 0; transition: opacity .3s, transform .35s 
 #tools img { width: 46px; height: 46px; object-fit: contain; margin: -10px 0 -3px; filter: drop-shadow(0 2px 2px #0006); }
 #tools b { position: absolute; top: -5px; right: -3px; min-width: 23px; height: 23px; padding: 0 5px; border-radius: 12px; display: grid; place-items: center; background: var(--rot); box-shadow: 0 0 0 2px #fff; font-size: 13px; }
 #tools .call img { animation: wiggle .5s 3; }
+@keyframes wiggle { 25% { rotate: -9deg; } 75% { rotate: 9deg; } }
 
 /* ---- overlays */
 #fly { position: absolute; inset: 0; z-index: 55; pointer-events: none; }
@@ -161,7 +162,6 @@ section { position: absolute; inset: 0; transition: opacity .3s, transform .35s 
 .slot { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; padding: 5px 3px 6px; min-height: 74px; border-radius: 11px; background: #f3e3bf; font-size: 12px; line-height: 1.15; font-weight: 700; }
 .slot img { width: 100%; max-width: 64px; aspect-ratio: 1; object-fit: contain; }
 .slot.unknown img { filter: brightness(0); opacity: .18; }
-.slot.now { box-shadow: inset 0 0 0 3px var(--gold); }
 .slot .price { display: flex; align-items: center; gap: 3px; font-size: 14px; font-weight: 900; padding: 2px 8px; border-radius: 7px; color: #fff; background: var(--petrol); }
 .slot .price img { width: 17px; }
 .slot:disabled { opacity: .45; }

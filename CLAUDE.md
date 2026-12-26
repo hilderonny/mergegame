@@ -33,7 +33,7 @@ Push directly to `main`; every push publishes the game (0018, 0020).
 - A rule that can be checked by a test or hook is enforced there, not only written here.
 - Language: everything Claude reads (this file, `docs/`, `plans/`, skills, code, commits) is English; UI, `README.md` and `docs/spec.md` are German. Terms: `docs/glossary.md`.
 - URLs in `app/` are relative; no build step or dependencies (0012).
-- Do not build: purchases, ads, accounts, server, tracking, anything copied from other games.
+- Do not build: retention hooks (0021), purchases, ads, accounts, server, tracking, anything copied from other games.
 
 ## Changing instructions or the process
 Before editing this file, `docs/meta/`, `plans/README.md` or `.claude/`: read `docs/meta/authoring.md` and use `/change-process`.

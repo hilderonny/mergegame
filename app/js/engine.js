@@ -2,8 +2,8 @@
 // `now` in ms and `rnd` () => [0,1), and returns a list of events for the UI. A refused action returns
 // a single { t: 'no', why } event and leaves the state untouched.
 import {
-  AREAS, BAG_MAX, BAG_START, CHAINS, CHEST_LEVELS, COLS, DAILY, ENERGY_MAX, ENERGY_MS, GEN_LEVELS, GLOBE_CHANCE, GLOBE_MS, LEVEL_GIFTS, PASSENGERS,
-  ROWS, SHOP_MS, START_BOARD, TASKS, TASKS_PER_AREA, UNLOCK, chainOf, maxLevel, sellPrice, split, units, xpNeeded,
+  AREAS, BAG_MAX, BAG_START, CHAINS, CHEST_LEVELS, COLS, ENERGY_MAX, ENERGY_MS, GEN_LEVELS, LEVEL_GIFTS, PASSENGERS,
+  ROWS, START_BOARD, TASKS, TASKS_PER_AREA, UNLOCK, chainOf, maxLevel, sellPrice, split, units, xpNeeded,
 } from './data.js';
 
 export const VERSION = 1;
@@ -27,7 +27,7 @@ function make(s, id) {
   return item;
 }
 
-export const isFree = (c) => !!c && !c.lock && !c.globe;
+export const isFree = (c) => !!c && !c.lock;
 export const neighbours = (i) => {
   const x = i % COLS;
   const out = [];
@@ -53,7 +53,7 @@ export function newGame(now) {
   const s = {
     v: VERSION, uid: 1, board: [], bag: [], bagSize: BAG_START, inbox: [],
     energy: ENERGY_MAX, energyAt: now, coins: 40, gems: 12, xp: 0, level: 1,
-    task: 0, told: -1, orders: [], orderNo: 0, seen: [], shop: { at: 0, offers: [] }, daily: { day: 0, streak: 0 },
+    task: 0, told: -1, orders: [], orderNo: 0, seen: [], shop: { level: 0, offers: [] },
     stats: { taps: 0, merges: 0, orders: 0 }, lastSale: null,
   };
   for (const cell of START_BOARD.flat()) {
@@ -89,13 +89,9 @@ export function tick(s, now, rnd) {
       c.left = GEN_LEVELS[split(c.id).level - 1].charges;
       ev.push({ t: 'ready', at: i });
     }
-    if (c.globe && now >= c.globe) {
-      s.board[i] = make(s, 'muenze1');
-      ev.push({ t: 'globeGone', at: i });
-    }
   });
-  if (now - s.shop.at >= SHOP_MS || now < s.shop.at) {
-    s.shop = { at: now, offers: makeOffers(s, rnd) };
+  if (s.shop.level !== s.level) { // new goods come with progress, never with the clock (0021)
+    s.shop = { level: s.level, offers: Array.from({ length: 4 }, () => makeOffer(s, rnd)) };
     ev.push({ t: 'shop' });
   }
   while (s.orders.length < orderSlots(s)) {
@@ -213,19 +209,12 @@ function chestDrop(s, level, rnd) {
   return pick(unlockedChains(s), rnd) + (level + 1 + Math.floor(rnd() * 2));
 }
 
-/** Use an item: generators and chests produce, bonus items are collected, snow globes are bought. */
+/** Use an item: generators and chests produce, bonus items are collected. */
 export function use(s, i, now, rnd) {
   const c = s.board[i];
   if (!c) return no('');
   if (c.lock === 'snow') return no('Merge direkt daneben, dann taut der Schnee.');
   if (c.lock === 'ice') return no('Zieh das gleiche Item auf das Eis, um es zu lösen.');
-  if (c.globe) {
-    const price = globePrice(c.id);
-    if (s.gems < price) return no(`Dafür brauchst du ${price} Edelsteine.`);
-    s.gems -= price;
-    delete c.globe;
-    return [{ t: 'globeOpen', at: i }];
-  }
   const { chain, level } = split(c.id);
   const { kind, drops } = CHAINS[chain];
   if (kind === 'bonus') {
@@ -258,10 +247,10 @@ export function use(s, i, now, rnd) {
   return ev;
 }
 
-export const canMerge = (a, b) => isFree(a) && !!b && a !== b && b.lock !== 'snow' && !b.globe && a.id === b.id && split(a.id).level < maxLevel(split(a.id).chain);
+export const canMerge = (a, b) => isFree(a) && !!b && a !== b && b.lock !== 'snow' && a.id === b.id && split(a.id).level < maxLevel(split(a.id).chain);
 
 /** Drag from one cell to another: merge, move or swap. */
-export function move(s, from, to, now, rnd) {
+export function move(s, from, to) {
   const a = s.board[from];
   const b = s.board[to];
   if (from === to || !isFree(a)) return no('');
@@ -296,17 +285,9 @@ export function move(s, from, to, now, rnd) {
       ev.push({ t: 'free', at: n });
     }
   }
-  if (CHAINS[chain].kind === 'goods' && level + 1 >= 4 && rnd() < GLOBE_CHANCE) {
-    const at = nearestEmpty(s, to);
-    if (at >= 0) {
-      s.board[at] = { ...make(s, id), globe: now + GLOBE_MS };
-      ev.push({ t: 'globe', at });
-    }
-  }
   return ev;
 }
 
-export const globePrice = (id) => Math.max(2, split(id).level * 2 - 4);
 
 // ------------------------------------------------------------------ bag, inbox, selling, shop
 export function sell(s, i) {
@@ -366,28 +347,25 @@ export function takeInbox(s) {
   return [{ t: 'gift', at, id: s.board[at].id }];
 }
 
-function makeOffers(s, rnd) {
-  const chains = unlockedChains(s);
-  return Array.from({ length: 4 }, () => {
-    const id = pick(chains, rnd) + (2 + Math.floor(rnd() * 3));
-    return { id, price: units(id) * 7, cur: 'coins' };
-  });
+function makeOffer(s, rnd) {
+  const id = pick(unlockedChains(s), rnd) + (2 + Math.floor(rnd() * 3));
+  return { id, price: units(id) * 7, cur: 'coins' };
 }
 
-/** Fixed gem offers of the kiosk. */
+/** Fixed gem offers of the kiosk. No chests: random contents are not for sale (0021). */
 export function gemOffers(s) {
   const gens = unlockedChains(s).map((c) => `${CHAINS[c].from}1`);
-  return [{ id: 'energie', n: 100, price: 10 }, { id: 'kiste1', price: 12 }, { id: 'kiste2', price: 25 }, ...gens.map((id) => ({ id, price: 30 }))];
+  return [{ id: 'energie', n: 100, price: 10 }, ...gens.map((id) => ({ id, price: 30 }))];
 }
 
-export function buy(s, offer) {
+export function buy(s, offer, rnd) {
   const cur = offer.cur ?? 'gems';
-  if (offer.sold) return no('Ausverkauft.');
   if (s[cur] < offer.price) return no(cur === 'gems' ? 'Dafür reichen die Edelsteine nicht.' : 'Dafür reichen die Münzen nicht.');
   s[cur] -= offer.price;
   if (offer.id === 'energie') s.energy += offer.n;
   else s.inbox.push(offer.id);
-  if (cur === 'coins') offer.sold = true;
+  const k = s.shop.offers.indexOf(offer);
+  if (k >= 0) s.shop.offers[k] = makeOffer(s, rnd);
   return [{ t: 'buy', offer }];
 }
 
@@ -401,30 +379,25 @@ export function skipRest(s, i) {
   return [{ t: 'ready', at: i }];
 }
 
-/** `day` is a running day number in local time, supplied by the caller. */
-export function claimDaily(s, day) {
-  if (day <= s.daily.day) return no('');
-  s.daily.streak = day === s.daily.day + 1 ? s.daily.streak + 1 : 1;
-  s.daily.day = day;
-  const id = DAILY[(s.daily.streak - 1) % DAILY.length];
-  s.inbox.push(id);
-  return [{ t: 'daily', id, streak: s.daily.streak }];
-}
-
 // ------------------------------------------------------------------ hints and saving
-export function findPair(s) {
+export const findPair = (s) => findPairs(s)[0] ?? null;
+
+/** One pair per item id, dragged item first. */
+export function findPairs(s) {
   const seen = new Map();
+  const pairs = new Map();
   for (let i = 0; i < s.board.length; i++) {
     const c = s.board[i];
-    if (!c || c.lock === 'snow' || c.globe) continue;
+    if (!c || c.lock === 'snow') continue;
     const j = seen.get(c.id);
     if (j !== undefined) {
-      if (canMerge(c, s.board[j])) return [i, j];
-      if (canMerge(s.board[j], c)) return [j, i];
+      if (pairs.has(c.id)) continue;
+      if (canMerge(c, s.board[j])) pairs.set(c.id, [i, j]);
+      else if (canMerge(s.board[j], c)) pairs.set(c.id, [j, i]);
     } else seen.set(c.id, i);
     if (!c.lock) seen.set(c.id, i);
   }
-  return null;
+  return [...pairs.values()];
 }
 
 /** Validates a parsed save; anything unusable yields null so that the caller starts a new game. */
@@ -435,5 +408,8 @@ export function load(data) {
     return !!m && !!CHAINS[m[1]] && m[2] >= 1 && m[2] <= maxLevel(m[1]);
   };
   const ok = [...data.board.filter(Boolean), ...data.bag].every((c) => known(c.id)) && data.inbox.every(known);
-  return ok ? data : null;
+  if (!ok) return null;
+  delete data.daily; // saves from before 0021
+  for (const c of data.board) if (c) delete c.globe;
+  return data;
 }

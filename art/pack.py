@@ -10,7 +10,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 items, chars, scenes = sys.argv[1:4]
 APP = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'app')
 IMG = os.path.join(APP, 'img')
-W, H = 900, 1600
+W, H = 1536, 2048
 for d in ('items', 'chars', 'areas'):
     os.makedirs(f'{IMG}/{d}', exist_ok=True)
 

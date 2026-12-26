@@ -9,7 +9,8 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-W, H = 900, 1600
+W, H = 1536, 2048  # 3:4, a tablet held upright; phones show a part of it
+LW, LH = 360, 480  # previews
 
 
 def one(args):
@@ -18,7 +19,7 @@ def one(args):
     from scenes import AREAS
     out, area, n, w, spp = args[0], int(args[1]), int(args[2]), int(args[3]), int(args[4])
     reset(3)
-    setup(w, w * 16 // 9, spp, transparent=False)
+    setup(w, w * H // W, spp, transparent=False)
     pins = AREAS[area](lambda k: k <= n)
     bpy.context.view_layer.update()
     if len(args) > 5:
@@ -39,7 +40,7 @@ def main():
     areas = [int(a) for a in sys.argv[3:]] or [1, 2, 3]
     os.makedirs(work, exist_ok=True)
     if mode == 'low':
-        jobs = [(f'{work}/low{a}-{n}.png', a, n, 270, 24) for a in areas for n in range(9)]
+        jobs = [(f'{work}/low{a}-{n}.png', a, n, LW, 24) for a in areas for n in range(9)]
         while jobs:
             batch, jobs = jobs[:4], jobs[4:]
             for p in [run(*j) for j in batch]:
@@ -57,9 +58,9 @@ def main():
             if n:
                 p, q = (Image.open(f'{work}/low{a}-{k}.png').convert('RGB').filter(ImageFilter.GaussianBlur(1.5)) for k in (n - 1, n))
                 d = ImageChops.difference(p, q).convert('L').point(lambda v: 255 if v > 9 else 0).filter(ImageFilter.MinFilter(3))
-                b = d.getbbox() or (0, 0, 270, 480)
+                b = d.getbbox() or (0, 0, LW, LH)
                 m = 8
-                box = [max(0, b[0] - m) / 270, max(0, b[1] - m) / 480, min(270, b[2] + m) / 270, min(480, b[3] + m) / 480]
+                box = [max(0, b[0] - m) / LW, max(0, b[1] - m) / LH, min(LW, b[2] + m) / LW, min(LH, b[3] + m) / LH]
                 box = [round(v * s) / s for v, s in zip(box, (W, H, W, H))]
             json.dump(box, open(f'{work}/box{a}-{n}.json', 'w'))
             p = run(out + '.tmp.png', a, n, W, 36, *box)

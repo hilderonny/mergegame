@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { AREAS, CAST, CHAINS, TASKS_PER_AREA } from '../app/js/data.js';
+import { AREAS, CHAINS, PORTRAITS, TASKS_PER_AREA } from '../app/js/data.js';
 import { PINS } from '../app/js/pins.js';
 import { build } from '../scripts/build-sw.mjs';
 
@@ -12,7 +12,7 @@ const has = (f) => assert.ok(existsSync(new URL(f, app)) && statSync(new URL(f, 
 
 test('every item, character and area state has its picture', () => {
   for (const [c, { items }] of Object.entries(CHAINS)) items.forEach((_, i) => has(`img/items/${c}${i + 1}.webp`));
-  for (const c of Object.keys(CAST)) has(`img/chars/${c}.webp`);
+  for (const c of PORTRAITS) has(`img/chars/${c}.webp`);
   for (const a of AREAS) for (let n = 0; n <= TASKS_PER_AREA; n++) { has(`img/areas/${a.id}-${n}.webp`); if (n) assert.ok(PINS[a.id][n].px > 0); }
 });
 

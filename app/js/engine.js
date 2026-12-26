@@ -2,7 +2,7 @@
 // `now` in ms and `rnd` () => [0,1), and returns a list of events for the UI. A refused action returns
 // a single { t: 'no', why } event and leaves the state untouched.
 import {
-  AREAS, BAG_MAX, BAG_START, CHAINS, CHEST_LEVELS, COLS, ENERGY_MAX, ENERGY_MS, GEN_LEVELS, LEVEL_GIFTS, PASSENGERS,
+  AREAS, BAG_MAX, BAG_START, CHAINS, CHEST_LEVELS, COLS, ENERGY_MAX, ENERGY_MS, ENERGY_STEP, ENERGY_STEPS, GEN_LEVELS, LEVEL_GIFTS, PASSENGERS,
   ROWS, START_BOARD, TASKS, TASKS_PER_AREA, UNLOCK, chainOf, maxLevel, sellPrice, split, units, xpNeeded,
 } from './data.js';
 
@@ -52,7 +52,7 @@ export function nearestEmpty(s, from) {
 export function newGame(now) {
   const s = {
     v: VERSION, uid: 1, board: [], bag: [], bagSize: BAG_START, inbox: [],
-    energy: ENERGY_MAX, energyAt: now, coins: 40, gems: 12, xp: 0, level: 1,
+    energy: ENERGY_MAX, energyUps: 0, energyAt: now, coins: 40, gems: 12, xp: 0, level: 1,
     task: 0, told: -1, orders: [], orderNo: 0, seen: [], shop: { level: 0, offers: [] },
     stats: { taps: 0, merges: 0, orders: 0 }, lastSale: null,
   };
@@ -73,12 +73,12 @@ export function newGame(now) {
 export function tick(s, now, rnd) {
   const ev = [];
   if (now < s.energyAt) s.energyAt = now; // device clock was set back
-  if (s.energy >= ENERGY_MAX) s.energyAt = now;
+  if (s.energy >= energyMax(s)) s.energyAt = now;
   else {
     const n = Math.floor((now - s.energyAt) / ENERGY_MS);
     if (n > 0) {
-      s.energy = Math.min(ENERGY_MAX, s.energy + n);
-      s.energyAt = s.energy >= ENERGY_MAX ? now : s.energyAt + n * ENERGY_MS;
+      s.energy = Math.min(energyMax(s), s.energy + n);
+      s.energyAt = s.energy >= energyMax(s) ? now : s.energyAt + n * ENERGY_MS;
       ev.push({ t: 'energy' });
     }
   }
@@ -228,7 +228,7 @@ export function use(s, i, now, rnd) {
   if (to < 0) return no('Kein Platz auf dem Brett.');
   if (kind === 'gen') {
     if (s.energy < 1) return [{ t: 'no', why: 'Keine Energie mehr.', energy: true }];
-    if (s.energy === ENERGY_MAX) s.energyAt = now;
+    if (s.energy === energyMax(s)) s.energyAt = now;
     s.energy--;
   }
   s.stats.taps++;
@@ -329,6 +329,17 @@ export function unstash(s, k) {
   return [{ t: 'unstash', at }];
 }
 
+export const energyMax = (s) => ENERGY_MAX + s.energyUps * ENERGY_STEP;
+export const energyMaxPrice = (s) => ENERGY_STEPS[s.energyUps] ?? null;
+
+export function growEnergy(s) {
+  const p = energyMaxPrice(s);
+  if (p === null || s.coins < p) return no('Dafür reichen die Münzen nicht.');
+  s.coins -= p;
+  s.energyUps++;
+  return [{ t: 'energyMax', max: energyMax(s) }];
+}
+
 export const bagPrice = (s) => (s.bagSize >= BAG_MAX ? null : 40 * 2 ** (s.bagSize - BAG_START));
 
 export function growBag(s) {
@@ -409,6 +420,7 @@ export function load(data) {
   };
   const ok = [...data.board.filter(Boolean), ...data.bag].every((c) => known(c.id)) && data.inbox.every(known);
   if (!ok) return null;
+  data.energyUps ??= 0; // saves from before 0023
   delete data.daily; // saves from before 0021
   for (const c of data.board) if (c) delete c.globe;
   return data;

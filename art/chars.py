@@ -281,13 +281,14 @@ CAST = {'juna': juna, 'korbi': korbi, 'edda': edda, 'fips': fips}
 
 if __name__ == '__main__':
     out, size, spp = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
-    for name in sys.argv[4:] or CAST:
+    for name in sys.argv[4:] or ('juna', 'korbi-r', 'edda-r', 'fips', 'fips-r'):  # -r stands right, looks left
         reset(3)
-        CAST[name]()
+        who, right = name.removesuffix('-r'), name.endswith('-r')
+        CAST[who]()
         world('#e6efff', '#c9b0a0', 0.7)
         setup(size, size, spp)
         light('AREA', (-4, -6, 5), 520, '#fff0dc', 3, (0, 0, -0.3))
         light('AREA', (6, -4, 1), 130, '#cfe0ff', 4, (0, 0, -0.3))
         light('AREA', (3, 5, 4), 650, '#ffd9a8', 3, (0, 0, 0))
-        camera((-3.2, -20, 1.6), (0, 0, -0.12 if name == 'edda' else -0.32), ortho=4.5 if name == 'edda' else 4.1)
+        camera((6.5 if right else -3.2, -20, 1.6), (0, 0, -0.12 if who == 'edda' else -0.32), ortho=4.5 if who == 'edda' else 4.1)
         render(f'{out}/{name}.png')

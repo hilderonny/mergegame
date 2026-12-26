@@ -43,3 +43,5 @@ One file per decision: `NNNN-short-title.md` (four digits, no gaps, never renumb
 | [0019](0019-pages-from-branch.md) | Pages publishes from the branch | superseded by 0020 |
 | [0020](0020-game-at-root-address.md) | The game lives at the root address | accepted |
 | [0021](0021-no-retention-hooks.md) | No retention hooks, occasional play | accepted |
+| [0022](0022-tablet-first.md) | Upright tablet is the main format | accepted |
+| [0023](0023-energy-maximum.md) | Energy countdown and a larger maximum for coins | accepted |

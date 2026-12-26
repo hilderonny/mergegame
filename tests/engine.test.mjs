@@ -120,6 +120,22 @@ test('bag, sale with undo, kiosk', () => {
   assert.equal(E.buy(s, s.shop.offers[0], () => 0)[0].t, 'no');
 });
 
+test('energy maximum: grows step by step for coins, then ends', () => {
+  const s = empty();
+  assert.equal(E.growEnergy(s)[0].t, 'no');
+  for (const [k, price] of D.ENERGY_STEPS.entries()) {
+    s.coins = price;
+    assert.equal(E.growEnergy(s)[0].max, D.ENERGY_MAX + (k + 1) * D.ENERGY_STEP);
+    assert.equal(s.coins, 0);
+  }
+  assert.equal(E.energyMaxPrice(s), null);
+  s.energy = 0;
+  E.tick(s, T0 + 400 * 864e5, () => 0);
+  assert.equal(s.energy, E.energyMax(s));
+  delete s.energyUps;
+  assert.equal(E.load(s).energyUps, 0);
+});
+
 test('no pull to come back: absence changes nothing but refills (0021)', () => {
   const s = E.newGame(T0);
   E.tick(s, T0, rng(1));

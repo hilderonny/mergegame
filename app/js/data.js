@@ -4,7 +4,9 @@
 export const COLS = 7;
 export const ROWS = 8;
 
-export const ENERGY_MAX = 100;
+export const ENERGY_MAX = 100; // at the start; the kiosk raises it
+export const ENERGY_STEP = 20;
+export const ENERGY_STEPS = [500, 1000, 2000, 4000, 8000]; // coins per step, expensive on purpose (0023)
 export const ENERGY_MS = 90_000; // one point every 90 seconds
 export const HINT_MS = 2000; // rest before a mergeable pair moves
 export const BAG_START = 4;
@@ -58,6 +60,10 @@ export const CAST = {
   edda: { name: 'Edda', role: 'Astronomin' },
   fips: { name: 'Fips', role: 'Murmeltier vom Dienst' },
 };
+
+/** Who stands on the right looks left: a picture of its own, so that writing stays readable. */
+export const portrait = (who, side) => (side === 'r' ? `${who}-r` : who);
+export const PORTRAITS = ['juna', 'korbi-r', 'edda-r', 'fips', 'fips-r'];
 
 export const AREAS = [
   { id: 1, name: 'Talstation Silberkar', open: 'Die Seilbahn steht seit vierzig Jahren still.' },

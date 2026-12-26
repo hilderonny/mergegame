@@ -24,6 +24,7 @@ let hinted = null; // uids of the pair that is moving
 let hintTurn = 0;
 const els = new Map(); // uid -> element
 const now = () => Date.now();
+const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
 const rnd = Math.random;
 
 export function start(state, saveFn, prefs) {
@@ -88,6 +89,7 @@ function play(e) {
     case 'rest': toast('Leer! Nach einer kurzen Pause geht es weiter.'); break;
     case 'buy': sfx('coin'); if (e.offer.id !== 'energie') toast('Liegt in der Post.'); break;
     case 'bag': sfx('coin'); break;
+    case 'energyMax': sfx('level'); toast(`Bis zu ${e.max} Energie`); break;
     case 'orderDone':
       sfx('done');
       e.at.forEach((i) => sparks(...centre(i), 14));
@@ -126,9 +128,11 @@ function buildGrid() {
 function layout() {
   const play = $('#play');
   const cs = getComputedStyle(play);
-  const used = ['#tickets', '#info', '#tools'].reduce((a, q) => a + $(q).offsetHeight, 0);
-  const h = play.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - used - 3 * parseFloat(cs.rowGap) - 16;
-  const size = Math.max(30, Math.floor(Math.min((play.clientWidth - 30) / D.COLS, h / D.ROWS)));
+  const [info, tools] = [$('#info'), $('#tools')]; // below each other on phones, side by side on tablets
+  const below = Math.max(info.offsetTop + info.offsetHeight, tools.offsetTop + tools.offsetHeight) - Math.min(info.offsetTop, tools.offsetTop);
+  const used = $('#tickets').offsetHeight + below;
+  const h = play.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - used - 2 * parseFloat(cs.rowGap) - rem();
+  const size = Math.max(30, Math.floor(Math.min((play.clientWidth - 1.875 * rem()) / D.COLS, h / D.ROWS)));
   if (size !== cell || !$('#grid').style.width) {
     cell = size;
     const grid = $('#grid');
@@ -166,7 +170,7 @@ function renderHud() {
   $('#lvl b').textContent = s.level;
   $('#ring').style.strokeDasharray = `${(s.xp / D.xpNeeded(s.level)) * 100} 100`;
   $('#hEnergy b').textContent = s.energy;
-  $('#hEnergy small').textContent = s.energy < D.ENERGY_MAX ? '' : 'voll';
+  $('#hEnergy small').textContent = s.energy < E.energyMax(s) ? mmss(s.energyAt + D.ENERGY_MS - now()) : 'voll';
   $('#hCoins b').textContent = s.coins;
   $('#hGems b').textContent = s.gems;
 }
@@ -299,7 +303,7 @@ function hand() {
   handAnim?.cancel();
   h.hidden = !key;
   if (!key) return;
-  const p = (i) => { const [x, y] = xy(i); return `translate(${x + cell / 2 - 22}px,${y + cell / 2 - 22}px)`; };
+  const p = (i) => { const [x, y] = xy(i); return `translate(${x + cell / 2 - 1.375 * rem()}px,${y + cell / 2 - 1.375 * rem()}px)`; };
   handAnim = pair
     ? h.animate([{ transform: `${p(pair[0])} scale(1.3)`, opacity: 0 }, { transform: p(pair[0]), opacity: 1, offset: 0.2 }, { transform: p(pair[1]), opacity: 1, offset: 0.75 }, { transform: `${p(pair[1])} scale(1.3)`, opacity: 0 }], { duration: 1700, iterations: Infinity })
     : h.animate([{ transform: `${p(gen)} scale(1.4)`, opacity: 0.3 }, { transform: `${p(gen)} scale(.85)`, opacity: 1 }, { transform: `${p(gen)} scale(1.4)`, opacity: 0.3 }], { duration: 1000, iterations: Infinity });
@@ -536,7 +540,7 @@ function talk(lines) {
       const [who, text] = lines[i];
       const side = who === 'juna' || (who === 'fips' && !lines.some(([w]) => w === 'juna')) ? 'l' : 'r';
       const c = D.CAST[who];
-      box.innerHTML = `<img class="who ${side}" src="img/chars/${who}.webp" alt=""><div class="say"><div class="tag">${c.name}<small>${c.role}</small></div>${text}<button class="skip">${i < lines.length - 1 ? 'Weiter ›' : 'Los ›'}</button></div>`;
+      box.innerHTML = `<img class="who ${side}" src="img/chars/${D.portrait(who, side)}.webp" alt=""><div class="say"><div class="tag">${c.name}<small>${c.role}</small></div>${text}<button class="skip">${i < lines.length - 1 ? 'Weiter ›' : 'Los ›'}</button></div>`;
       sfx(who === 'fips' ? 'whistle' : 'tap');
     };
     box.hidden = false;
@@ -586,8 +590,11 @@ function bagCard() {
 function shopCard() {
   const gem = E.gemOffers(s);
   const slot = (o, k, list) => `<button class="slot" data-${list}="${k}">${pic(o.id === 'energie' ? 'energie2' : o.id)}${o.id === 'energie' ? `${o.n} Energie` : D.nameOf(o.id)}<span class="price">${pic(CUR[o.cur ?? 'gems'])}${o.price}</span></button>`;
+  const up = E.energyMaxPrice(s);
   modal(`<h2>Kiosk</h2><p>Alles nur mit Spielgeld, nie mit echtem.</p><h3>Frisch eingetroffen · neu mit jedem Level</h3><div class="goods">${s.shop.offers.map((o, k) => slot(o, k, 'coin')).join('')}</div>
-    <h3>Für Edelsteine</h3><div class="goods">${gem.map((o, k) => slot(o, k, 'gem')).join('')}</div>`, (b) => {
+    <h3>Für Edelsteine</h3><div class="goods">${gem.map((o, k) => slot(o, k, 'gem')).join('')}</div>
+    <h3>Dauerhaft</h3><div class="row deal">${pic('energie3')}<span><b>Größerer Energiespeicher</b>${up === null ? `Voll ausgebaut: ${E.energyMax(s)}` : `Maximum von ${E.energyMax(s)} auf ${E.energyMax(s) + D.ENERGY_STEP}`}</span>${up === null ? '' : `<button class="small" data-up>${pic('muenze1')}${up}</button>`}</div>`, (b) => {
+    if (b.dataset.up !== undefined) { if (act(E.growEnergy(s))) shopCard(); return; }
     const o = b.dataset.coin !== undefined ? s.shop.offers[b.dataset.coin] : gem[b.dataset.gem];
     if (o && act(E.buy(s, o, rnd))) shopCard();
   });
@@ -595,7 +602,8 @@ function shopCard() {
 
 function energyCard() {
   const o = E.gemOffers(s)[0];
-  modal(`<h2>Energie</h2><p>${s.energy < D.ENERGY_MAX ? 'Füllt sich von selbst wieder auf, auch wenn das Spiel zu ist. Verpassen kannst du nichts.' : 'Voll aufgeladen.'}</p><div class="gifts"><div>${pic('energie3')}</div></div><button class="big" data-buy>${o.n} Energie für ${o.price} ${pic('juwel1')}</button>`, () => {
+  const full = s.energyAt + (E.energyMax(s) - s.energy) * D.ENERGY_MS - now();
+  modal(`<h2>Energie</h2><p>${s.energy} von ${E.energyMax(s)}. ${s.energy < E.energyMax(s) ? `Füllt sich von selbst auf, auch wenn das Spiel zu ist. Voll in etwa ${Math.floor(full / 3600_000)} Std. ${Math.floor((full % 3600_000) / 60_000)} Min.` : 'Voll aufgeladen.'}</p><div class="gifts"><div>${pic('energie3')}</div></div><button class="big" data-buy>${o.n} Energie für ${o.price} ${pic('juwel1')}</button>`, () => {
     if (act(E.buy(s, o, rnd))) { closeCard?.(); }
   });
 }

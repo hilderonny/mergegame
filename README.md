@@ -1,12 +1,12 @@
 # Gondel Sieben
 
-Ein Merge-Spiel für das Handy. Die Silberkarbahn steht seit vierzig Jahren still, seit ihre siebte Gondel nie ankam. Juna, die Mechanikerin, bringt sie wieder in Gang.
+Ein Merge-Spiel für das Tablet (iPad hochkant), läuft auch auf dem Handy. Die Silberkarbahn steht seit vierzig Jahren still, seit ihre siebte Gondel nie ankam. Juna, die Mechanikerin, bringt sie wieder in Gang.
 
 ![Talstation, Zirbenhütte und Sternwarte](docs/img/schauplaetze.webp)
 
 ## Spielen
 
-**https://hilderonny.github.io/mergegame/** (am Handy über das Browsermenü „Zum Startbildschirm hinzufügen“)
+**https://hilderonny.github.io/mergegame/** (am Tablet oder Handy über das Browsermenü „Zum Startbildschirm hinzufügen“)
 
 - Gleiche Items aufeinanderziehen, daraus wird ein besseres.
 - Lore, Hackstock, Herd und Co. antippen: Sie liefern neue Items und kosten Energie.

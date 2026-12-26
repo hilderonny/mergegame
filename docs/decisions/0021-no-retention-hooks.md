@@ -2,6 +2,8 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-26
+- **Note:** the energy countdown came back with 0023.
+- **Note:** the owner confirmed on the same day that energy and the short generator pauses stay: an empty energy bar ends a session by itself.
 
 ## Context
 The owner: no daily streaks, no addictive factor, no lasting commitment; the game is for playing now and then.

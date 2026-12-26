@@ -5,7 +5,7 @@ _Entsteht im Dialog zwischen Auftraggeber und Claude (`/start-project`). Danach 
 Erste Fassung aus Ronnys Auftrag („Merge-Spiel als PWA, richtig gute Grafik, spielt sich wie Merge Mansion“). Alles, was er nicht selbst gesagt hat, ist ein Vorschlag von Claude und als Annahme in `docs/decisions/` notiert.
 
 ## Ziel und Nutzer
-„Gondel Sieben“ ist ein ruhiges Merge-2-Spiel für das Handy, zuerst für Ronny selbst. Juna, eine Seilbahnmechanikerin, setzt die verlassene Silberkarbahn instand und findet heraus, warum Gondel Sieben vor vierzig Jahren nie ankam.
+„Gondel Sieben“ ist ein ruhiges Merge-2-Spiel für das Tablet, zuerst für Ronny selbst. Juna, eine Seilbahnmechanikerin, setzt die verlassene Silberkarbahn instand und findet heraus, warum Gondel Sieben vor vierzig Jahren nie ankam.
 
 Vom Genre übernommen ist nur das Spielprinzip. Name, Schauplatz, Figuren, Geschichte, Item-Ketten, Brett, Aufgaben, Oberfläche, Grafik und Musik sind eigenständig.
 
@@ -14,7 +14,7 @@ Vom Genre übernommen ist nur das Spielprinzip. Name, Schauplatz, Figuren, Gesch
 - **Generatoren** liefern Items für Energie, haben begrenzte Ladungen und eine Pause; zwei gleiche mergen zu einem besseren.
 - **Aufgaben**: 24 Renovierungen in drei Orten, jede verändert das Bild sichtbar und erzählt die Geschichte weiter.
 - **Fahrgäste** geben laufend Zufallsaufträge für Münzen und Erfahrung, auch nach dem Ende der Geschichte.
-- **Wirtschaft**: Energie, Münzen, Edelsteine, Erfahrung und Level, Lager, Kiosk. Neue Ware im Kiosk kommt mit jedem Level, nicht nach Uhrzeit.
+- **Wirtschaft**: Energie, Münzen, Edelsteine, Erfahrung und Level, Lager, Kiosk. Neue Ware im Kiosk kommt mit jedem Level, nicht nach Uhrzeit. Das Energiemaximum lässt sich dort in fünf teuren Stufen von 100 auf 200 erhöhen.
 - **Komfort**: Einstieg mit Zeigehand, Hinweis auf ein Merge-Paar nach zwei Sekunden Ruhe, Sammlung je Kette, Verkauf mit Rückholen, automatisches Speichern.
 - **Klang**: eigene Musik und Geräusche, beides abschaltbar.
 
@@ -27,6 +27,7 @@ Das Spiel soll keinen Suchtfaktor haben und keine Dauerbindung aufbauen. Man spi
 - Nichts aus Merge Mansion oder anderen Spielen: keine Namen, Figuren, Texte, Grafiken, Level.
 
 ## Technische Vorgaben
+- Hauptformat ist das iPad hochkant (3:4). Auf Handys läuft das Spiel mit angepasster Anordnung.
 - PWA im Hochformat, installierbar, offline spielbar; Spielstand nur auf dem Gerät.
 - Am Rechner wird das Spiel mittig im Hochformat gezeigt.
 

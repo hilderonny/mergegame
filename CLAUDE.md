@@ -1,7 +1,7 @@
 # CLAUDE.md – Gondel Sieben
 
 ## Goal
-Original merge-2 game, an offline PWA for phones. Only genre mechanics are shared with Merge Mansion; names, story, art and texts are our own.
+Original merge-2 game, an offline PWA for upright tablets and phones. Only genre mechanics are shared with Merge Mansion; names, story, art and texts are our own.
 Product spec (German, authoritative): `docs/spec.md`.
 
 **Start every session by reading `docs/status.md`.** Read other docs only when needed (doc map).
